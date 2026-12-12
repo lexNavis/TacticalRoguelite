@@ -12,7 +12,13 @@ endif()
 project ("TacticalRoguelite")
 
 # Добавьте источник в исполняемый файл этого проекта.
-add_executable (TacticalRoguelite "TacticalRoguelite.cpp" "TacticalRoguelite.h")
+add_executable (TacticalRoguelite "src/main.cpp"  "src/core/Game.hpp" "src/core/Game.cpp")
+
+# Добавим папки с заголовками
+target_include_directories(TacticalRoguelite
+	PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
