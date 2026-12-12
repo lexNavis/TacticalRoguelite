@@ -38,3 +38,15 @@ if (POLICY CMP0141)
   cmake_policy(SET CMP0141 NEW)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
+
+find_package(Doxygen)
+
+if(Doxygen_FOUND)
+    set(DOXYGEN_CONFIG "${PROJECT_SOURCE_DIR}/Doxyfile")
+
+    doxygen_add_docs(
+        docs
+        ${PROJECT_SOURCE_DIR}/src
+        CONFIG_FILE ${DOXYGEN_CONFIG}
+    )
+endif()
