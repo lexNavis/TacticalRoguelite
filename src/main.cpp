@@ -5,7 +5,7 @@ using namespace std;
 
 int main()
 {
-	Game game;
+	Game game("Tactical roguelite", 1280, 720);
 	game.run();
 	return 0;
 }
