@@ -36,3 +36,13 @@ compile_commands.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Photoshop
+*.psd
+*.psb
+
+# Powershell
+*.ps1
+
+# Not nessesary directories
+references/
