@@ -1,0 +1,54 @@
+#pragma once
+#include <stack>
+#include <memory>
+#include <string>
+#include "SFML/Graphics.hpp"
+
+class UIWindow;
+
+class UIScreen {
+private:
+	sf::RenderWindow screen;						///< @brief Application window
+	std::stack<std::unique_ptr<UIWindow>> windows;	///< @brief All active subwindows
+public:
+	/*!
+	 * @brief Constrictor for UIScreen class. Creates
+     * main <name> <height>x<width> application screen.
+	 * @param name Application name
+	 * @param width Screen width
+	 * @param height Screen height
+	 */
+	UIScreen(const std::string& name, unsigned int width, unsigned int height);
+	~UIScreen();
+	/*!
+	 *  @brief Returns application screen
+	 */
+	const sf::RenderWindow& getWindow();
+	/*!
+	 *  @brief Returns active window.
+	 */
+	const UIWindow* getActiveWindow() const;
+	/*!
+	 *  @brief Opens new window.
+     *  @param newWindow New window
+	 */
+	void openWindow(std::unique_ptr<UIWindow> newWindow);
+	/*!
+	 *  @brief Closes active window.
+	 */
+	void closeActiveWindow();
+	void run();
+private:
+	/*!
+	 *  @brief Modifies window based on activities
+	 */
+	void handleEvents();
+	/*!
+	 *  @brief Updates scene info
+	 */
+	void update();
+	/*!
+	 *  @brief Draws the scene
+	 */
+	void render();
+};
