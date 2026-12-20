@@ -16,11 +16,11 @@ UIComponent::UIComponent(
     m_labelPath(std::move(labelPath)),
     m_name(std::move(newName))
 {
-    addState("Common");
-    addState("Hovered");
-    addState("Pressed");
+    addState("common");
+    addState("hovered");
+    addState("pressed");
     /* Set default state */
-    setActiveState("Common");
+    setActiveState("common");
 
     setSize(newSize);
     setPosition(newPosition);

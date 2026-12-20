@@ -78,7 +78,7 @@ void MainMenuWindow::handleEvent(const sf::Event& event)
              * Clicking outside the buttons does not activate any component.
              */
             if (activeComponent) {
-                activeComponent->setActiveState("Pressed");
+                activeComponent->setActiveState("pressed");
             }
         }
     }
@@ -105,7 +105,7 @@ void MainMenuWindow::handleEvent(const sf::Event& event)
                      * The cursor is still over the original component.
                      * Keep its pressed visual state.
                      */
-                    activeComponent->setActiveState("Hovered");
+                    activeComponent->setActiveState("hovered");
                 }
                 else {
                     /*
@@ -113,7 +113,7 @@ void MainMenuWindow::handleEvent(const sf::Event& event)
                      * Reset the previous component and hover the new one.
                      */
                     setActiveComponent(activeComponent);
-                    activeComponent->setActiveState("Hovered");
+                    activeComponent->setActiveState("hovered");
                 }
             }
             else {
@@ -154,7 +154,7 @@ void MainMenuWindow::handleEvent(const sf::Event& event)
 
             /* Apply the hover state if the cursor is over a component. */
             if (activeComponent) {
-                activeComponent->setActiveState("Hovered");
+                activeComponent->setActiveState("hovered");
             }
         }
     }
@@ -198,7 +198,7 @@ void MainMenuWindow::setActiveComponent(UIComponent* component)
      * This prevents multiple components from retaining an active visual state.
      */
     if (old)
-        old->setActiveState("Common");
+        old->setActiveState("common");
 
     UIWindow::setActiveComponent(component);
 }

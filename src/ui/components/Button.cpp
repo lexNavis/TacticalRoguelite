@@ -63,15 +63,15 @@ void Button::setPosition(sf::Vector2f newPosition)
 void Button::setActiveState(const std::string& newState)
 {
 	UIComponent::setActiveState(newState);
-	if (newState == "Common") {
+	if (newState == "common") {
 		m_templateSprite.setTexture(m_templateTexture.common);
 		m_labelSprite.setTexture(m_labelTexture.common);
 	}
-	else if (newState == "Hovered") {
+	else if (newState == "hovered") {
 		m_templateSprite.setTexture(m_templateTexture.hovered);
 		m_labelSprite.setTexture(m_labelTexture.hovered);
 	}
-	else if (newState == "Pressed") {
+	else if (newState == "pressed") {
 		m_templateSprite.setTexture(m_templateTexture.pressed);
 		m_labelSprite.setTexture(m_labelTexture.pressed);
 	}
