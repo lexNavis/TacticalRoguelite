@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.28)
 project ("TacticalRoguelite")
 
 # Добавьте источник в исполняемый файл этого проекта.
-add_executable (TacticalRoguelite "src/main.cpp"  "src/core/Game.hpp" "src/core/Game.cpp" "src/ui/UIScreen.cpp" "src/ui/windows/MainMenuWindow.cpp" "src/ui/components/Button.cpp")
+add_executable (TacticalRoguelite "src/main.cpp"  "src/core/Game.hpp" "src/core/Game.cpp" "src/ui/UIScreen.cpp" "src/ui/windows/MainMenuWindow.cpp" "src/ui/components/Button.cpp" "src/utils/PathUtils.cpp" "src/ui/components/UIComponent.cpp")
 
 # Добавим папки с заголовками
 target_include_directories(TacticalRoguelite
