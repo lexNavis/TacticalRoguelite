@@ -2,6 +2,7 @@
 #include <stack>
 #include <memory>
 #include <string>
+#include <filesystem>
 #include "SFML/Graphics.hpp"
 
 class UIWindow;
@@ -27,7 +28,7 @@ public:
 	/*!
 	 *  @brief Returns active window.
 	 */
-	const UIWindow* getActiveWindow() const;
+	UIWindow* getActiveWindow() const;
 	/*!
 	 *  @brief Opens new window.
      *  @param newWindow New window
