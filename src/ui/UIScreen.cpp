@@ -62,6 +62,9 @@ void UIScreen::handleEvents()
 		if (event->is<sf::Event::Closed>()) {
 			screen.close();
 		}
+		if (getActiveWindow()) {
+			getActiveWindow()->handleEvent(*event);
+		}
 	}
 }
 
