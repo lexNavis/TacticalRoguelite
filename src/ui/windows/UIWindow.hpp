@@ -3,12 +3,11 @@
 #include <filesystem>
 #include <string>
 #include <utility>
+#include <memory>
+#include <stdexcept>
+#include <vector>
 #include <SFML/Graphics.hpp>
-
-/*!
- *  @brief Forward declaration of the UI component class.
- */
-class UIComponent;
+#include "ui/components/UIComponent.hpp"
 
 /*!
  *  @brief Abstract base class for application UI windows.
@@ -110,7 +109,7 @@ public:
      *  The active component is used to track the UI element currently
      *  receiving mouse interaction, including hover and press states.
      */
-    UIComponent* getActiveComponent() { return m_activeComponent; }
+    UIComponent* getActiveComponent() const { return m_activeComponent; }
 
     /*!
      *  @brief Sets the component currently associated with mouse interaction.
@@ -125,7 +124,7 @@ public:
      *  @brief Checks whether the mouse button is currently held.
      *  @return true if the mouse button is held; otherwise false.
      */
-    bool mouseIsPressed() { return m_isMousePressed; }
+    bool mouseIsPressed() const { return m_isMousePressed; }
 
     /*!
      *  @brief Updates the mouse button state.
@@ -143,12 +142,55 @@ public:
      */
     virtual UIComponent* getEventComponent(sf::Vector2i mousePos) = 0;
 
+    /*!
+   * @brief Provides read-only access to the component container.
+   *
+   * The window retains ownership of all components.
+   */
+    const std::vector<std::unique_ptr<UIComponent>>& getComponents() const {
+        return m_components;
+    }
+
+    /*!
+     * @brief Adds a component to the window.
+     * @param component Component whose ownership is transferred to the window.
+     */
+    void addComponent(std::unique_ptr<UIComponent> component) {
+        if (!component) {
+            throw std::invalid_argument("Cannot add a null UI component");
+        }
+        m_components.push_back(std::move(component));
+    }
+
+    /*!
+     * @brief Removes all components owned by the window.
+     */
+    void clearAllComponents() {
+        m_activeComponent = nullptr;
+        m_isMousePressed = false;
+        m_components.clear();
+    }
+
+    /*!
+     * @brief Finds a component by its name.
+     * @param name Component name.
+     * @return Non-owning pointer to the component or nullptr.
+     */
+    UIComponent* findComponent(const std::string& name) {
+        for (const auto& component : m_components) {
+            if (component->getName() == name) {
+                return component.get();
+            }
+        }
+        return nullptr;
+    }
+
+
 private:
     inline static const std::filesystem::path backgroundPath = "assets/textures/backgrounds"; /*!< Shared directory for UI background textures. */
-
-    Size size;                                  /*!< Current dimensions of the window. */
-    std::string name;                           /*!< Name identifying the window. */
-
-    UIComponent* m_activeComponent = nullptr;   /*!< Component currently associated with mouse interaction. */
-    bool m_isMousePressed = false;              /*!< Indicates whether the mouse button is currently held. */
+    Size size;                                              /*!< Current dimensions of the window. */
+    std::string name;                                       /*!< Name identifying the window. */
+    UIComponent* m_activeComponent = nullptr;               /*!< Component currently associated with mouse interaction. */
+    bool m_isMousePressed = false;                          /*!< Indicates whether the mouse button is currently held. */
+    std::vector<std::unique_ptr<UIComponent>> m_components; /*!< Owns all UI components belonging to this window. */
 };
