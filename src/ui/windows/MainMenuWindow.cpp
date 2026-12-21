@@ -5,31 +5,7 @@
 
 MainMenuWindow::MainMenuWindow(std::string name, Size size)
     : UIWindow(name, size),
-    sprite(texture),
-    trainingButton(
-        "training",
-        "assets/textures/buttons/main_menu/export/templates",
-        "assets/textures/buttons/main_menu/export/labels/training",
-        { 708.f, 317.f }
-    ),
-    newGameButton(
-        "newgame",
-        "assets/textures/buttons/main_menu/export/templates",
-        "assets/textures/buttons/main_menu/export/labels/newgame",
-        { 708.f, 487.f }
-    ),
-    settingsButton(
-        "settings",
-        "assets/textures/buttons/main_menu/export/templates",
-        "assets/textures/buttons/main_menu/export/labels/settings",
-        { 708.f, 657.f }
-    ),
-    exitButton(
-        "exit",
-        "assets/textures/buttons/main_menu/export/templates",
-        "assets/textures/buttons/main_menu/export/labels/exit",
-        { 708.f, 827.f }
-    )
+    sprite(texture)
 {
     const std::filesystem::path path =
         "assets/textures/backgrounds/main_menu/export/main_menu.png";
@@ -50,6 +26,35 @@ MainMenuWindow::MainMenuWindow(std::string name, Size size)
      * The resetRect argument updates the texture rectangle.
      */
     sprite.setTexture(texture, true);
+
+    /* Create buttons */
+    addComponent(std::make_unique<Button>(
+        "training",
+        "assets/textures/buttons/main_menu/export/templates",
+        "assets/textures/buttons/main_menu/export/labels/training",
+        sf::Vector2f{ 708.f, 317.f }
+    ));
+
+    addComponent(std::make_unique<Button>(
+        "newgame",
+        "assets/textures/buttons/main_menu/export/templates",
+        "assets/textures/buttons/main_menu/export/labels/newgame",
+        sf::Vector2f{ 708.f, 487.f }
+    ));
+    addComponent(std::make_unique<Button>(
+        "settings",
+        "assets/textures/buttons/main_menu/export/templates",
+        "assets/textures/buttons/main_menu/export/labels/settings",
+        sf::Vector2f{ 708.f, 657.f }
+    ));
+
+    addComponent(std::make_unique<Button>(
+        "exit",
+        "assets/textures/buttons/main_menu/export/templates",
+        "assets/textures/buttons/main_menu/export/labels/exit",
+        sf::Vector2f{ 708.f, 827.f }
+    ));
+
 }
 
 void MainMenuWindow::handleEvent(const sf::Event& event)
@@ -175,11 +180,9 @@ void MainMenuWindow::render(sf::RenderTarget& target)
      * This ensures that all menu components appear above it.
      */
     target.draw(sprite);
-
-    trainingButton.render(target);
-    newGameButton.render(target);
-    settingsButton.render(target);
-    exitButton.render(target);
+    for (const std::unique_ptr<UIComponent>& component : getComponents()) {
+        component->render(target);
+    }
 }
 
 void MainMenuWindow::setActiveComponent(UIComponent* component)
@@ -212,20 +215,13 @@ UIComponent* MainMenuWindow::getEventComponent(sf::Vector2i mousePos)
     sf::Vector2f mousePosf(mousePos.x, mousePos.y);
 
     /*
-     * Check each menu button and return the first component
+     * Check each menu component and return the first component
      * whose bounds contain the cursor position.
      */
-    if (trainingButton.getBounds().contains(mousePosf)) {
-        return &trainingButton;
-    }
-    else if (newGameButton.getBounds().contains(mousePosf)) {
-        return &newGameButton;
-    }
-    else if (settingsButton.getBounds().contains(mousePosf)) {
-        return &settingsButton;
-    }
-    else if (exitButton.getBounds().contains(mousePosf)) {
-        return &exitButton;
+    for (const std::unique_ptr<UIComponent>& component : getComponents()) {
+        if (component->getBounds().contains(mousePosf)) {
+            return component.get();
+        }
     }
 
     /* No interactive component was found at the specified position. */

@@ -78,9 +78,4 @@ private:
 
     sf::Texture texture;             /*!< Background texture. */
     sf::Sprite  sprite;              /*!< Sprite used to display the background. */
-
-    Button trainingButton;           /*!< Opens the training mode. */
-    Button newGameButton;            /*!< Entry point for the future full game mode. */
-    Button settingsButton;           /*!< Opens the settings window. */
-    Button exitButton;               /*!< Initiates the application exit process. */
 };
