@@ -1,0 +1,55 @@
+{
+  "window": "main_menu",
+  "window_root": "assets/textures/windows/main_menu",
+  "background": "background/export/main_menu.png",
+  "components": [
+    {
+      "type": "button",
+      "name": "training",
+      "position": {
+        "x": 708,
+        "y": 317
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      }
+    },
+    {
+      "type": "button",
+      "name": "newgame",
+      "position": {
+        "x": 708,
+        "y": 487
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      }
+    },
+    {
+      "type": "button",
+      "name": "settings",
+      "position": {
+        "x": 708,
+        "y": 657
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      }
+    },
+    {
+      "type": "button",
+      "name": "exit",
+      "position": {
+        "x": 708,
+        "y": 827
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      }
+    }
+  ]
+}

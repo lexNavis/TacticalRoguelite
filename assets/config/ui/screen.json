@@ -1,0 +1,9 @@
+{
+  "title": "Tactical Roguelite",
+  "width": 1920,
+  "height": 1080,
+  "initial_window": "main_menu",
+  "imports": [
+    "assets/config/ui/windows/main_menu.json"
+  ]
+}

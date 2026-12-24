@@ -1,0 +1,6 @@
+{
+  "window": "training",
+  "window_root": "assets/textures/windows/training",
+  "background": "background/export/tvhud.png",
+  "components": []
+}
