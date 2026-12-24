@@ -1,35 +1,37 @@
 #pragma once
 
 #include "SFML/Graphics.hpp"
-#include <filesystem>
-#include <string>
-#include <vector>
 
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <unordered_map>
+
+class UIComponentFactory;
 /*!
  *  @brief Class for all app's components
  */
 class UIComponent {
+    friend class UIComponentFactory;
+
+protected:
+    /*!
+     *  @brief Textures belonging to a component state
+     */
+    struct ComponentTextures {
+        sf::Texture templateTexture;
+        sf::Texture labelTexture;
+    };
+
 public:
 
     UIComponent(
         std::string newName,
-        std::filesystem::path templatePath,
-        std::filesystem::path labelPath,
         sf::Vector2f newPosition = { 0.f, 0.f },
         sf::Vector2f newSize = { 400.f, 400.f }
     );
 
     virtual ~UIComponent() = default;
-
-    /*!
-     *  @brief Get folder with template textures
-     */
-    const std::filesystem::path& getTemplatePath() const;
-
-    /*!
-     *  @brief Get folder with labels textures
-     */
-    const std::filesystem::path& getLabelPath() const;
 
     /*!
      *  @brief Get component name
@@ -40,6 +42,7 @@ public:
      *  @brief Get component position (top-left corner)
      */
     const sf::Vector2f& getPosition() const;
+
     /*!
      *  @brief Set component top-left corner
      */
@@ -76,16 +79,22 @@ public:
     virtual void render(sf::RenderTarget& target) const = 0;
 
 protected:
-    /*!
-     *  @brief Add new state
-     */
-    void addState(const std::string& newState);
+
+    std::unordered_map<std::string, ComponentTextures> m_textures;
+    std::optional<sf::Sprite> m_templateSprite;
+    std::optional<sf::Sprite> m_labelSprite;
 private:
-	std::filesystem::path m_templatePath;						///< @brief Relative path to component's template folder
-	std::filesystem::path m_labelPath;							///< @brief Relative path to component's text folder
-	std::string		m_name;										///< @brief Component's name
-	sf::Vector2f	m_position;									///< @brief Component's top-left coordinate
-	sf::Vector2f	m_size;										///< @brief Component's width and height
-	std::vector <std::string> m_states;							///< @brief All component's states
-	std::string		m_activeState;								///< @brief Component's active state
+    /*!
+     *  @brief Add new state and its textures
+     */
+    void addState(
+        const std::string& newState,
+        ComponentTextures textures
+    );
+
+private:
+    std::string m_name;                         ///< @brief Component's name
+    sf::Vector2f m_position;                    ///< @brief Component's top-left coordinate
+    sf::Vector2f m_size;                        ///< @brief Component's width and height
+    std::string m_activeState;                  ///< @brief Component's active state
 };

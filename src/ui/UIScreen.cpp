@@ -1,24 +1,21 @@
 #include "UIScreen.hpp"
-#include "windows/UIWindow.hpp"
-#include "windows/MainMenuWindow.hpp"
+#include "ui/windows/UIWindow.hpp"
+
 #include <optional>
 #include <utility>
 
-UIScreen::UIScreen(const std::string& name, unsigned int width, unsigned int height)
+UIScreen::UIScreen(
+	const std::string& name,
+	unsigned int width,
+	unsigned int height
+)
 	: screen(sf::VideoMode({ width, height }), name)
 {
-	/* Open first window - Main Menu */
-	openWindow(std::make_unique<MainMenuWindow>(
-		"Main Menu",
-		UIWindow::Size{ width, height }
-	));
 }
 
-UIScreen::~UIScreen() 
-{
-}
+UIScreen::~UIScreen() = default;
 
-void UIScreen::run() 
+void UIScreen::run()
 {
 	/* Main application loop.
 	 * While window is open, app is running */
@@ -29,9 +26,9 @@ void UIScreen::run()
 	}
 }
 
-const sf::RenderWindow& UIScreen::getWindow() 
-{ 
-	return screen; 
+const sf::RenderWindow& UIScreen::getWindow()
+{
+	return screen;
 }
 
 UIWindow* UIScreen::getActiveWindow() const
@@ -58,12 +55,12 @@ void UIScreen::closeActiveWindow()
 void UIScreen::handleEvents()
 {
 	while (const std::optional event = screen.pollEvent()) {
-		/* Handle window close */
 		if (event->is<sf::Event::Closed>()) {
 			screen.close();
 		}
+
 		if (getActiveWindow()) {
-			getActiveWindow()->handleEvent(*event);
+			getActiveWindow()->handleEvent(*event, screen);
 		}
 	}
 }

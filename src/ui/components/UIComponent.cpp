@@ -1,39 +1,17 @@
-
 #include "UIComponent.hpp"
 
-#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
 UIComponent::UIComponent(
     std::string newName,
-    std::filesystem::path templatePath,
-    std::filesystem::path labelPath,
     sf::Vector2f newPosition,
     sf::Vector2f newSize
 )
-    : m_templatePath(std::move(templatePath)),
-    m_labelPath(std::move(labelPath)),
-    m_name(std::move(newName))
+    : m_name(std::move(newName)),
+    m_position(newPosition),
+    m_size(newSize)
 {
-    addState("common");
-    addState("hovered");
-    addState("pressed");
-    /* Set default state */
-    setActiveState("common");
-
-    setSize(newSize);
-    setPosition(newPosition);
-}
-
-const std::filesystem::path& UIComponent::getTemplatePath() const
-{
-    return m_templatePath;
-}
-
-const std::filesystem::path& UIComponent::getLabelPath() const
-{
-    return m_labelPath;
 }
 
 const std::string& UIComponent::getName() const
@@ -49,6 +27,14 @@ const sf::Vector2f& UIComponent::getPosition() const
 void UIComponent::setPosition(sf::Vector2f newPosition)
 {
     m_position = newPosition;
+
+    if (m_templateSprite) {
+        m_templateSprite->setPosition(m_position);
+    }
+
+    if (m_labelSprite) {
+        m_labelSprite->setPosition(m_position);
+    }
 }
 
 const std::string& UIComponent::getActiveState() const
@@ -58,17 +44,19 @@ const std::string& UIComponent::getActiveState() const
 
 void UIComponent::setActiveState(const std::string& newState)
 {
-    const auto it = std::find(
-        m_states.begin(),
-        m_states.end(),
-        newState
-    );
+    const auto it = m_textures.find(newState);
 
-    if (it == m_states.end()) {
+    if (it == m_textures.end()) {
         throw std::invalid_argument(
             "UIComponent: attempt to activate an unregistered state: " + newState
         );
     }
+
+    m_templateSprite.emplace(it->second.templateTexture);
+    m_labelSprite.emplace(it->second.labelTexture);
+
+    setPosition(m_position);
+    setSize(m_size);
 
     m_activeState = newState;
 }
@@ -81,19 +69,41 @@ const sf::Vector2f& UIComponent::getSize() const
 void UIComponent::setSize(sf::Vector2f newSize)
 {
     m_size = newSize;
-}
 
-void UIComponent::addState(const std::string& newState)
-{
-    const auto it = std::find(
-        m_states.begin(),
-        m_states.end(),
-        newState
-    );
+    if (m_templateSprite) {
+        const sf::Vector2u textureSize =
+            m_templateSprite->getTexture().getSize();
 
-    if (it != m_states.end()) {
-        return;
+        m_templateSprite->setScale({
+            m_size.x / textureSize.x,
+            m_size.y / textureSize.y
+            });
     }
 
-    m_states.push_back(newState);
+    if (m_labelSprite) {
+        const sf::Vector2u textureSize =
+            m_labelSprite->getTexture().getSize();
+
+        m_labelSprite->setScale({
+            m_size.x / textureSize.x,
+            m_size.y / textureSize.y
+            });
+    }
+}
+
+void UIComponent::addState(
+    const std::string& newState,
+    ComponentTextures textures
+)
+{
+    const auto [it, inserted] = m_textures.emplace(
+        newState,
+        std::move(textures)
+    );
+
+    if (!inserted) {
+        throw std::invalid_argument(
+            "UIComponent: duplicate state: " + newState
+        );
+    }
 }
