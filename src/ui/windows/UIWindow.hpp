@@ -10,32 +10,23 @@
 #include "ui/components/UIComponent.hpp"
 
 /*!
- *  @brief Abstract base class for application UI windows.
+ *  @brief Class for application UI windows.
  *
  *  UIWindow represents an individual interface window displayed inside
- *  the application's main render window. Derived classes are responsible
- *  for handling events, updating their state and rendering their contents.
+ *  the application's main render window.
  *
  *  The class also stores information about the component currently
  *  interacting with the mouse and the current mouse button state.
  */
 class UIWindow {
 public:
-    /*!
-     *  @brief Defines the dimensions of a UI window.
-     */
-    struct Size {
-        unsigned int width;     /*!< Width of the window in pixels. */
-        unsigned int height;    /*!< Height of the window in pixels. */
-    };
 
     /*!
      *  @brief Constructs a UI window.
      *  @param name Name identifying the window.
      *  @param size Initial dimensions of the window.
      */
-    UIWindow(std::string name, Size size)
-        : size(size), name(std::move(name)) {}
+    UIWindow(std::string name, sf::Vector2f size);
 
     /*!
      *  @brief Virtual destructor.
@@ -48,11 +39,15 @@ public:
     /*!
      *  @brief Processes an input event.
      *  @param event Event received from the application window.
+     *  @param screen Active screen
      *
      *  Derived classes implement the handling of relevant events,
      *  such as mouse movement and button presses.
      */
-    virtual void handleEvent(const sf::Event& event) = 0;
+    virtual void handleEvent(
+        const sf::Event& event,
+        const sf::RenderWindow& screen
+    );
 
     /*!
      *  @brief Updates the internal state of the window.
@@ -61,7 +56,7 @@ public:
      *  The implementation may update animations, component states
      *  or other time-dependent interface behavior.
      */
-    virtual void update() = 0;
+    virtual void update();
 
     /*!
      *  @brief Renders the window contents.
@@ -70,37 +65,31 @@ public:
      *  The window does not own the render target. It receives a reference
      *  to the target managed by the application screen.
      */
-    virtual void render(sf::RenderTarget& target) = 0;
-
-    /*!
-     *  @brief Returns the directory containing UI background textures.
-     *  @return Reference to the shared background texture directory.
-     */
-    static const std::filesystem::path& getBackgroundPath() { return backgroundPath; }
+    virtual void render(sf::RenderTarget& target);
 
     /*!
      *  @brief Returns the window name.
      *  @return Constant reference to the window name.
      */
-    const std::string& getName() const { return name; }
+    const std::string& getName() const;
 
     /*!
      *  @brief Changes the window name.
      *  @param newName New name assigned to the window.
      */
-    void setName(std::string newName) { name = std::move(newName); }
+    void setName(std::string newName);
 
     /*!
      *  @brief Returns the current window dimensions.
      *  @return Window dimensions.
      */
-    Size getSize() const { return size; }
+    sf::Vector2f getSize() const;
 
     /*!
      *  @brief Changes the window dimensions.
      *  @param newSize New window dimensions.
      */
-    void setSize(Size newSize) { size = newSize; }
+    void setSize(sf::Vector2f newSize);
 
     /*!
      *  @brief Returns the component currently associated with mouse interaction.
@@ -109,87 +98,70 @@ public:
      *  The active component is used to track the UI element currently
      *  receiving mouse interaction, including hover and press states.
      */
-    UIComponent* getActiveComponent() const { return m_activeComponent; }
+    UIComponent* getActiveComponent() const;
 
     /*!
      *  @brief Sets the component currently associated with mouse interaction.
      *  @param component Pointer to the component, or nullptr to clear it.
-     *
-     *  Derived windows may override this method to perform additional
-     *  state updates when the active component changes.
      */
-    virtual void setActiveComponent(UIComponent* component) { m_activeComponent = component; }
+    virtual void setActiveComponent(UIComponent* component);
 
     /*!
      *  @brief Checks whether the mouse button is currently held.
      *  @return true if the mouse button is held; otherwise false.
      */
-    bool mouseIsPressed() const { return m_isMousePressed; }
+    bool mouseIsPressed() const;
 
     /*!
      *  @brief Updates the mouse button state.
      *  @param isMousePressed Whether the mouse button is currently held.
      */
-    void setIsMousePressed(bool isMousePressed) { m_isMousePressed = isMousePressed; }
+    void setIsMousePressed(bool isMousePressed);
 
     /*!
      *  @brief Identifies the UI component located at the given mouse position.
      *  @param mousePos Mouse position in window coordinates.
      *  @return Pointer to the component under the cursor, or nullptr if none is found.
-     *
-     *  Derived windows implement hit testing according to the geometry
-     *  and arrangement of their own UI components.
      */
-    virtual UIComponent* getEventComponent(sf::Vector2i mousePos) = 0;
+    virtual UIComponent* getEventComponent(sf::Vector2f mousePos);
 
     /*!
-   * @brief Provides read-only access to the component container.
-   *
-   * The window retains ownership of all components.
-   */
-    const std::vector<std::unique_ptr<UIComponent>>& getComponents() const {
-        return m_components;
-    }
+     * @brief Provides read-only access to the component container.
+     *
+     * The window retains ownership of all components.
+     */
+    const std::vector<std::unique_ptr<UIComponent>>& getComponents() const;
 
     /*!
      * @brief Adds a component to the window.
      * @param component Component whose ownership is transferred to the window.
      */
-    void addComponent(std::unique_ptr<UIComponent> component) {
-        if (!component) {
-            throw std::invalid_argument("Cannot add a null UI component");
-        }
-        m_components.push_back(std::move(component));
-    }
+    void addComponent(std::unique_ptr<UIComponent> component);
 
     /*!
      * @brief Removes all components owned by the window.
      */
-    void clearAllComponents() {
-        m_activeComponent = nullptr;
-        m_isMousePressed = false;
-        m_components.clear();
-    }
+    void clearAllComponents();
 
     /*!
      * @brief Finds a component by its name.
      * @param name Component name.
      * @return Non-owning pointer to the component or nullptr.
      */
-    UIComponent* findComponent(const std::string& name) {
-        for (const auto& component : m_components) {
-            if (component->getName() == name) {
-                return component.get();
-            }
-        }
-        return nullptr;
-    }
+    UIComponent* findComponent(const std::string& name);
+    /*!
+     * @brief Loads background image
+     * @param path Path to image
+     */
+    void loadBackground(const std::filesystem::path& path);
 
+protected:
+    sf::Texture m_backgroundTexture;
+    std::optional<sf::Sprite> m_backgroundSprite;
 
 private:
-    inline static const std::filesystem::path backgroundPath = "assets/textures/backgrounds"; /*!< Shared directory for UI background textures. */
-    Size size;                                              /*!< Current dimensions of the window. */
-    std::string name;                                       /*!< Name identifying the window. */
+    sf::Vector2f m_size;                                    /*!< Current dimensions of the window. */
+    std::string m_name;                                     /*!< Name identifying the window. */
     UIComponent* m_activeComponent = nullptr;               /*!< Component currently associated with mouse interaction. */
     bool m_isMousePressed = false;                          /*!< Indicates whether the mouse button is currently held. */
     std::vector<std::unique_ptr<UIComponent>> m_components; /*!< Owns all UI components belonging to this window. */
