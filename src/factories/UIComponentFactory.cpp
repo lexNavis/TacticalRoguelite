@@ -50,6 +50,13 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
             windowPtr->getScreen().closeActiveWindow();
           });
       }
+      else if (action.type == "exit") {
+        button->setCallback([
+          windowPtr = &window
+        ]() {
+            windowPtr->getScreen().requestExit();
+          });
+      }
       else {
         throw std::invalid_argument(
           "UIComponentFactory: unknown action type: " +
@@ -94,11 +101,13 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
           );
         }
 
-        if (!textures.labelTexture.loadFromFile(labelPath)) {
-          throw std::runtime_error(
-            "UIComponentFactory: failed to load texture: " +
-            labelPath.string()
-          );
+        if (std::filesystem::exists(labelPath)) {
+          if (!textures.labelTexture.loadFromFile(labelPath)) {
+            throw std::runtime_error(
+              "UIComponentFactory: failed to load texture: " +
+              labelPath.string()
+            );
+          }
         }
 
         button->addState(state, std::move(textures));
