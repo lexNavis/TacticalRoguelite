@@ -1,0 +1,37 @@
+{
+  "window": "exit",
+  "window_root": "assets/textures/windows/exit",
+  "background": "background/export/exit.png",
+  "components": [
+    {
+      "type": "button",
+      "name": "confirm",
+      "position": {
+        "x": 425,
+        "y": 850
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      },
+      "action": {
+        "type": "exit"
+      }
+    },
+    {
+      "type": "button",
+      "name": "cancel",
+      "position": {
+        "x": 985,
+        "y": 850
+      },
+      "size": {
+        "x": 507,
+        "y": 94
+      },
+      "action": {
+        "type": "close_window"
+      }
+    }
+  ]
+}
