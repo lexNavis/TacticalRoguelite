@@ -1,91 +1,135 @@
 #include "UIWindow.hpp"
-
+#include "ui/UIScreen.hpp"
 #include <utility>
 
-UIWindow::UIWindow(std::string name, sf::Vector2f size)
-	: m_size(size), m_name(std::move(name))
+UIWindow::UIWindow(UIScreen& screen, std::string name, sf::Vector2f size)
+	: m_screen(screen), m_size(size), m_name(std::move(name))
 {}
 
 void UIWindow::handleEvent(
-	const sf::Event& event,
-	const sf::RenderWindow& screen
+  const sf::Event& event,
+  const sf::RenderWindow& screen
 )
 {
-	/* Handle the beginning of a mouse click. */
-	if (event.is<sf::Event::MouseButtonPressed>())
-	{
-		const auto* mouseEvent =
-			event.getIf<sf::Event::MouseButtonPressed>();
+  /* Handle the beginning of a mouse click. */
+  if (event.is<sf::Event::MouseButtonPressed>())
+  {
+    const auto* mouseEvent =
+      event.getIf<sf::Event::MouseButtonPressed>();
 
-		if (mouseEvent->button != sf::Mouse::Button::Left) {
-			return;
-		}
+    if (mouseEvent->button != sf::Mouse::Button::Left) {
+      return;
+    }
 
-		setIsMousePressed(true);
+    setIsMousePressed(true);
 
-		const sf::Vector2f mousePosition =
-			screen.mapPixelToCoords(mouseEvent->position);
+    const sf::Vector2f mousePosition =
+      screen.mapPixelToCoords(mouseEvent->position);
 
-		UIComponent* component = getEventComponent(mousePosition);
-		setActiveComponent(component);
+    UIComponent* component = getEventComponent(mousePosition);
+    setActiveComponent(component);
 
-		if (component) {
-			component->setActiveState("pressed");
-		}
-	}
+    if (component) {
+      component->handleEvent({
+          UIEventType::PointerPress,
+          mouseEvent->button,
+          mousePosition
+        });
+    }
+  }
 
-	/* Handle the end of a mouse click. */
-	else if (event.is<sf::Event::MouseButtonReleased>())
-	{
-		const auto* mouseEvent =
-			event.getIf<sf::Event::MouseButtonReleased>();
+  /* Handle the end of a mouse click. */
+  else if (event.is<sf::Event::MouseButtonReleased>())
+  {
+    const auto* mouseEvent =
+      event.getIf<sf::Event::MouseButtonReleased>();
 
-		if (mouseEvent->button != sf::Mouse::Button::Left) {
-			return;
-		}
+    if (mouseEvent->button != sf::Mouse::Button::Left) {
+      return;
+    }
 
-		const sf::Vector2f mousePosition =
-			screen.mapPixelToCoords(mouseEvent->position);
+    const sf::Vector2f mousePosition =
+      screen.mapPixelToCoords(mouseEvent->position);
 
-		UIComponent* component = getEventComponent(mousePosition);
+    UIComponent* component = getEventComponent(mousePosition);
+    UIComponent* pressedComponent = getActiveComponent();
 
-		if (component) {
-			if (component == getActiveComponent()) {
-				component->setActiveState("hovered");
-			}
-			else {
-				setActiveComponent(component);
-				component->setActiveState("hovered");
-			}
-		}
-		else {
-			setActiveComponent(nullptr);
-		}
+    if (pressedComponent) {
+      pressedComponent->handleEvent({
+          UIEventType::PointerRelease,
+          mouseEvent->button,
+          mousePosition
+        });
+    }
 
-		setIsMousePressed(false);
-	}
+    if (component && component == pressedComponent) {
+      component->handleEvent({
+          UIEventType::PointerClick,
+          mouseEvent->button,
+          mousePosition
+        });
+    }
 
-	/* Handle mouse movement. */
-	else if (event.is<sf::Event::MouseMoved>())
-	{
-		const auto* mouseEvent =
-			event.getIf<sf::Event::MouseMoved>();
+    if (component) {
+      setActiveComponent(component);
 
-		if (mouseIsPressed()) {
-			return;
-		}
+      component->handleEvent({
+          UIEventType::PointerEnter,
+          std::nullopt,
+          mousePosition
+        });
+    }
+    else {
+      setActiveComponent(nullptr);
+    }
 
-		const sf::Vector2f mousePosition =
-			screen.mapPixelToCoords(mouseEvent->position);
+    setIsMousePressed(false);
+  }
 
-		UIComponent* component = getEventComponent(mousePosition);
+  /* Handle mouse movement. */
+  else if (event.is<sf::Event::MouseMoved>())
+  {
+    const auto* mouseEvent =
+      event.getIf<sf::Event::MouseMoved>();
 
-		setActiveComponent(component);
+    if (mouseIsPressed()) {
+      return;
+    }
 
-		if (component) {
-			component->setActiveState("hovered");
-		}
-	}
+    const sf::Vector2f mousePosition =
+      screen.mapPixelToCoords(mouseEvent->position);
+
+    UIComponent* component = getEventComponent(mousePosition);
+    UIComponent* previousComponent = getActiveComponent();
+
+    if (component != previousComponent) {
+      if (previousComponent) {
+        previousComponent->handleEvent({
+            UIEventType::PointerLeave,
+            std::nullopt,
+            mousePosition
+          });
+      }
+
+      setActiveComponent(component);
+
+      if (component) {
+        component->handleEvent({
+            UIEventType::PointerEnter,
+            std::nullopt,
+            mousePosition
+          });
+      }
+    }
+
+    if (component) {
+      component->handleEvent({
+          UIEventType::PointerMove,
+          std::nullopt,
+          mousePosition
+        });
+    }
+  }
 }
 
 void UIWindow::update()
@@ -208,3 +252,9 @@ void UIWindow::loadBackground(const std::filesystem::path& path)
 			m_size.y / static_cast<float>(textureSize.y)
 		});
 }
+
+UIScreen& UIWindow::getScreen()
+{
+  return m_screen;
+}
+

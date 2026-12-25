@@ -9,6 +9,7 @@
 #include <SFML/Graphics.hpp>
 #include "ui/components/UIComponent.hpp"
 
+class UIScreen;
 /*!
  *  @brief Class for application UI windows.
  *
@@ -26,7 +27,7 @@ public:
      *  @param name Name identifying the window.
      *  @param size Initial dimensions of the window.
      */
-    UIWindow(std::string name, sf::Vector2f size);
+    UIWindow(UIScreen& screen, std::string name, sf::Vector2f size);
 
     /*!
      *  @brief Virtual destructor.
@@ -155,6 +156,8 @@ public:
      */
     void loadBackground(const std::filesystem::path& path);
 
+    UIScreen& getScreen();
+
 protected:
     sf::Texture m_backgroundTexture;
     std::optional<sf::Sprite> m_backgroundSprite;
@@ -165,4 +168,5 @@ private:
     UIComponent* m_activeComponent = nullptr;               /*!< Component currently associated with mouse interaction. */
     bool m_isMousePressed = false;                          /*!< Indicates whether the mouse button is currently held. */
     std::vector<std::unique_ptr<UIComponent>> m_components; /*!< Owns all UI components belonging to this window. */
+    UIScreen& m_screen;
 };
