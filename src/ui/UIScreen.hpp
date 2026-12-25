@@ -14,6 +14,7 @@ private:
 	std::stack<std::unique_ptr<UIWindow>> windows;	///< @brief All active subwindows
 	const UIConfigLoader& m_configLoader;
 	bool m_closeActiveWindowRequested = false;
+	bool m_exitRequested = false;
 public:
 	/*!
 	 * @brief Constrictor for UIScreen class. Creates
@@ -49,6 +50,10 @@ public:
 	 */
 	void closeActiveWindow();
 	void run();
+	/*
+	 * @brief Requests application termination.
+	 */
+	void requestExit();
 private:
 	/*!
 	 *  @brief Modifies window based on activities

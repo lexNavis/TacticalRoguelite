@@ -30,6 +30,11 @@ void UIScreen::run()
 	}
 }
 
+void UIScreen::requestExit()
+{
+	m_exitRequested = true;
+}
+
 const sf::RenderWindow& UIScreen::getWindow()
 {
 	return screen;
@@ -86,6 +91,10 @@ void UIScreen::handleEvents()
 			if (!windows.empty()) {
 				windows.pop();
 			}
+		}
+		if (m_exitRequested) {
+			screen.close();
+			return;
 		}
 	}
 }
