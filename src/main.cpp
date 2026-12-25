@@ -24,12 +24,14 @@ int main()
             configLoader.getScreenConfig();
 
         UIScreen screen(
-            config.title,
-            config.width,
-            config.height
+          config.title,
+          config.width,
+          config.height,
+          configLoader
         );
 
         auto initialWindow = UIWindowFactory::create(
+            screen,
             configLoader.getWindowConfig(config.initialWindow)
         );
 
