@@ -6,11 +6,13 @@
 #include "SFML/Graphics.hpp"
 
 class UIWindow;
+class UIConfigLoader;
 
 class UIScreen {
 private:
 	sf::RenderWindow screen;						///< @brief Application window
 	std::stack<std::unique_ptr<UIWindow>> windows;	///< @brief All active subwindows
+	const UIConfigLoader& m_configLoader;
 public:
 	/*!
 	 * @brief Constrictor for UIScreen class. Creates
@@ -18,8 +20,14 @@ public:
 	 * @param name Application name
 	 * @param width Screen width
 	 * @param height Screen height
+   * @param configLoader Config loader
 	 */
-	UIScreen(const std::string& name, unsigned int width, unsigned int height);
+	UIScreen(
+		const std::string& name,
+		unsigned int width,
+		unsigned int height,
+		const UIConfigLoader& configLoader
+	);
 	~UIScreen();
 	/*!
 	 *  @brief Returns application screen
@@ -34,6 +42,7 @@ public:
      *  @param newWindow New window
 	 */
 	void openWindow(std::unique_ptr<UIWindow> newWindow);
+	void openWindow(const std::string& windowName);
 	/*!
 	 *  @brief Closes active window.
 	 */

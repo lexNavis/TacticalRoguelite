@@ -1,5 +1,7 @@
 #include "UIScreen.hpp"
 #include "ui/windows/UIWindow.hpp"
+#include "ui/loaders/UIConfigLoader.hpp"
+#include "factories/UIWindowFactory.hpp"
 
 #include <optional>
 #include <utility>
@@ -7,9 +9,11 @@
 UIScreen::UIScreen(
 	const std::string& name,
 	unsigned int width,
-	unsigned int height
+	unsigned int height,
+	const UIConfigLoader& configLoader
 )
-	: screen(sf::VideoMode({ width, height }), name)
+	: m_configLoader(configLoader)
+	, screen(sf::VideoMode({ width, height }), name)
 {
 }
 
@@ -42,6 +46,16 @@ UIWindow* UIScreen::getActiveWindow() const
 void UIScreen::openWindow(std::unique_ptr<UIWindow> newWindow)
 {
 	windows.push(std::move(newWindow));
+}
+
+void UIScreen::openWindow(const std::string& windowName)
+{
+	const WindowConfig& config =
+		m_configLoader.getWindowConfig(windowName);
+
+	auto window = UIWindowFactory::create(*this, config);
+
+	openWindow(std::move(window));
 }
 
 void UIScreen::closeActiveWindow()
