@@ -2,5 +2,39 @@
   "window": "training",
   "window_root": "assets/textures/windows/training",
   "background": "background/export/tvhud.png",
-  "components": []
+  "components": [
+    {
+      "type": "button",
+      "name": "back",
+      "position": {
+        "x": 400,
+        "y": 400
+      },
+      "size": {
+        "x": 250,
+        "y": 150
+      },
+      "action": {
+        "type": "close_window"
+      },
+      "default": {
+        "label": "Exit",
+        "background_color": "transparent",
+        "font": "assets/fonts/USSR_STENCIL.otf",
+        "text_color": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 255
+        },
+        "border_color": {
+          "r": 180,
+          "g": 180,
+          "b": 180,
+          "a": 255
+        },
+        "border_thickness": 1
+      }
+    }
+  ]
 }
