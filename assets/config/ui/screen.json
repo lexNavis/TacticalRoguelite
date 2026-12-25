@@ -4,6 +4,7 @@
   "height": 1080,
   "initial_window": "main_menu",
   "imports": [
-    "assets/config/ui/windows/main_menu.json"
+    "assets/config/ui/windows/main_menu.json",
+    "assets/config/ui/windows/training.json"
   ]
 }
