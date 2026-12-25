@@ -28,14 +28,17 @@ sf::FloatRect Button::getBounds() const
 
 void Button::render(sf::RenderTarget& target) const
 {
-    if (!m_templateSprite || !m_labelSprite) {
-        throw std::logic_error(
-            "Button '" + getName() + "' has no active state"
-        );
-    }
+  if (!m_templateSprite) {
+    throw std::logic_error(
+      "Button '" + getName() + "' has no active state"
+    );
+  }
 
-    target.draw(*m_templateSprite);
+  target.draw(*m_templateSprite);
+
+  if (m_labelSprite) {
     target.draw(*m_labelSprite);
+  }
 }
 
 void Button::handleEvent(const UIEvent& event)

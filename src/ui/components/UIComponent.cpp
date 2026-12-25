@@ -51,21 +51,28 @@ const std::string& UIComponent::getActiveState() const
 
 void UIComponent::setActiveState(const std::string& newState)
 {
-    const auto it = m_textures.find(newState);
+  const auto it = m_textures.find(newState);
 
-    if (it == m_textures.end()) {
-        throw std::invalid_argument(
-            "UIComponent: attempt to activate an unregistered state: " + newState
-        );
-    }
+  if (it == m_textures.end()) {
+    throw std::invalid_argument(
+      "UIComponent: attempt to activate an unregistered state: " + newState
+    );
+  }
 
-    m_templateSprite.emplace(it->second.templateTexture);
+  m_templateSprite.emplace(it->second.templateTexture);
+
+  if (it->second.labelTexture.getSize().x > 0 &&
+    it->second.labelTexture.getSize().y > 0) {
     m_labelSprite.emplace(it->second.labelTexture);
+  }
+  else {
+    m_labelSprite.reset();
+  }
 
-    setPosition(m_position);
-    setSize(m_size);
+  setPosition(m_position);
+  setSize(m_size);
 
-    m_activeState = newState;
+  m_activeState = newState;
 }
 
 const sf::Vector2f& UIComponent::getSize() const
