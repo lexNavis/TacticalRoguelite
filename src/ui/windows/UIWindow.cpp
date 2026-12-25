@@ -39,6 +39,7 @@ void UIWindow::handleEvent(
   }
 
   /* Handle the end of a mouse click. */
+  /* Handle the end of a mouse click. */
   else if (event.is<sf::Event::MouseButtonReleased>())
   {
     const auto* mouseEvent =
@@ -60,6 +61,13 @@ void UIWindow::handleEvent(
           mouseEvent->button,
           mousePosition
         });
+
+      /*
+       * The event handler may trigger an action that closes this window.
+       */
+      if (m_screen.getActiveWindow() != this) {
+        return;
+      }
     }
 
     if (component && component == pressedComponent) {
@@ -68,6 +76,13 @@ void UIWindow::handleEvent(
           mouseEvent->button,
           mousePosition
         });
+
+      /*
+       * The click callback may close this window.
+       */
+      if (m_screen.getActiveWindow() != this) {
+        return;
+      }
     }
 
     if (component) {
