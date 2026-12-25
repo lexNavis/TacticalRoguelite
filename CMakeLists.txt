@@ -35,6 +35,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(json)
 
 target_compile_features(TacticalRoguelite PRIVATE cxx_std_20)
+target_compile_options(TacticalRoguelite PRIVATE /utf-8)
 target_link_libraries(TacticalRoguelite PRIVATE 
     SFML::Graphics
     nlohmann_json::nlohmann_json
