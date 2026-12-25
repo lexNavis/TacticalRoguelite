@@ -75,27 +75,27 @@ const sf::Vector2f& UIComponent::getSize() const
 
 void UIComponent::setSize(sf::Vector2f newSize)
 {
-    m_size = newSize;
+  m_size = newSize;
 
-    if (m_templateSprite) {
-        const sf::Vector2u textureSize =
-            m_templateSprite->getTexture().getSize();
+  if (m_templateSprite) {
+    const sf::Vector2u textureSize =
+      m_templateSprite->getTexture().getSize();
 
-        m_templateSprite->setScale({
-            m_size.x / textureSize.x,
-            m_size.y / textureSize.y
-            });
-    }
+    m_templateSprite->setScale({
+        m_size.x / static_cast<float>(textureSize.x),
+        m_size.y / static_cast<float>(textureSize.y)
+      });
+  }
 
-    if (m_labelSprite) {
-        const sf::Vector2u textureSize =
-            m_labelSprite->getTexture().getSize();
+  if (m_labelSprite) {
+    const sf::Vector2u textureSize =
+      m_labelSprite->getTexture().getSize();
 
-        m_labelSprite->setScale({
-            m_size.x / textureSize.x,
-            m_size.y / textureSize.y
-            });
-    }
+    m_labelSprite->setScale({
+        m_size.x / static_cast<float>(textureSize.x),
+        m_size.y / static_cast<float>(textureSize.y)
+      });
+  }
 }
 
 UIWindow& UIComponent::getWindow()
