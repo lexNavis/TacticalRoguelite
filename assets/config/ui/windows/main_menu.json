@@ -13,6 +13,10 @@
       "size": {
         "x": 507,
         "y": 94
+      },
+      "action": {
+        "type": "open_window",
+        "target": "training"
       }
     },
     {
