@@ -10,6 +10,9 @@
 #include <unordered_set>
 #include <utility>
 #include <iostream>
+#include <optional>
+#include <cstdint>
+#include <SFML/Graphics/Color.hpp>
 
 using json = nlohmann::json;
 
@@ -169,6 +172,68 @@ namespace {
         return { x, y };
     }
 
+    sf::Color readColor(
+      const json& data,
+      const std::string& context
+    )
+    {
+
+      if (data.is_string()) {
+        const std::string colorName = data.get<std::string>();
+
+        if (colorName == "transparent") {
+          return sf::Color::Transparent;
+        }
+
+        throw std::runtime_error(
+          context + " contains an unknown color: " + colorName
+        );
+      }
+
+      requireObject(data, context);
+
+      auto readChannel = [&](const std::string& field) -> std::uint8_t {
+        requireField(data, field, context);
+
+        const json& value = data[field];
+
+        if (value.is_number_unsigned()) {
+          const auto channel = value.get<std::uint64_t>();
+
+          if (channel > 255) {
+            throw std::runtime_error(
+              context + "." + field + " must be between 0 and 255"
+            );
+          }
+
+          return static_cast<std::uint8_t>(channel);
+        }
+
+        if (!value.is_number_integer()) {
+          throw std::runtime_error(
+            context + "." + field + " must be an integer"
+          );
+        }
+
+        const auto channel = value.get<std::int64_t>();
+
+        if (channel < 0 || channel > 255) {
+          throw std::runtime_error(
+            context + "." + field + " must be between 0 and 255"
+          );
+        }
+
+        return static_cast<std::uint8_t>(channel);
+        };
+
+      return {
+          readChannel("r"),
+          readChannel("g"),
+          readChannel("b"),
+          readChannel("a")
+      };
+    }
+
     std::filesystem::path resolvePath(
         const std::filesystem::path& projectRoot,
         const std::string& path
@@ -181,6 +246,54 @@ namespace {
         }
 
         return std::filesystem::absolute(result).lexically_normal();
+    }
+
+    DefaultAppearanceConfig parseDefaultAppearance(
+      const json& data,
+      const std::filesystem::path& projectRoot,
+      const std::string& context
+    )
+    {
+      requireObject(data, context);
+
+      DefaultAppearanceConfig config;
+
+      config.label = readString(data, "label", context);
+
+      requireField(data, "background_color", context);
+      config.backgroundColor = readColor(
+        data.at("background_color"),
+        context + ".background_color"
+      );
+
+      config.font = resolvePath(
+        projectRoot,
+        readString(data, "font", context)
+      );
+
+      requireField(data, "text_color", context);
+      config.textColor = readColor(
+        data.at("text_color"),
+        context + ".text_color"
+      );
+
+      requireField(data, "border_color", context);
+      config.borderColor = readColor(
+        data.at("border_color"),
+        context + ".border_color"
+      );
+
+      config.borderThickness = readFloat(
+        data, "border_thickness", context
+      );
+
+      if (config.borderThickness < 0.f) {
+        throw std::runtime_error(
+          context + ".border_thickness cannot be negative"
+        );
+      }
+
+      return config;
     }
 
     ScreenConfig parseScreenConfig(
@@ -321,6 +434,22 @@ import.get<std::string>().empty()) {
                 component.action = action;
               }
             }
+
+            if (componentData.contains("default")) {
+              if (component.type != "button") {
+                throw std::runtime_error(
+                  componentContext +
+                  ".default is only supported for button components"
+                );
+              }
+
+              component.defaultAppearance = parseDefaultAppearance(
+                componentData.at("default"),
+                projectRoot,
+                componentContext + ".default"
+              );
+            }
+
             config.components.push_back(std::move(component));
         }
 

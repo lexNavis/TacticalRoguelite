@@ -4,10 +4,20 @@
 #include <string>
 #include <vector>
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Graphics/Color.hpp>
 
 struct ActionConfig {
   std::string type;
   std::string target;
+};
+
+struct DefaultAppearanceConfig {
+  std::string label;
+  sf::Color backgroundColor;
+  std::filesystem::path font;
+  sf::Color textColor;
+  sf::Color borderColor;
+  float borderThickness = 0.f;
 };
 
 struct ComponentConfig {
@@ -16,6 +26,7 @@ struct ComponentConfig {
     sf::Vector2f position;
     sf::Vector2f size;
     std::optional<ActionConfig> action;
+    std::optional<DefaultAppearanceConfig> defaultAppearance;
 };
 
 struct WindowConfig {
