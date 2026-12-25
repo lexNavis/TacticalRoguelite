@@ -35,6 +35,33 @@
         },
         "border_thickness": 1
       }
+    },
+    {
+      "type": "rotary_knob",
+      "name": "scenario_selector",
+      "position": {
+        "x": 1600,
+        "y": 800
+      },
+      "size": {
+        "x": 152,
+        "y": 152
+      },
+      "max_states": 12,
+      "states_count": 2,
+      "states": [
+        {
+          "preview": null,
+          "action": null
+        },
+        {
+          "preview": "background/export/noimage.png",
+          "action": {
+            "type": "select_scenario",
+            "target": "training"
+          }
+        }
+      ]
     }
   ]
 }
