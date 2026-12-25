@@ -13,6 +13,7 @@ private:
 	sf::RenderWindow screen;						///< @brief Application window
 	std::stack<std::unique_ptr<UIWindow>> windows;	///< @brief All active subwindows
 	const UIConfigLoader& m_configLoader;
+	bool m_closeActiveWindowRequested = false;
 public:
 	/*!
 	 * @brief Constrictor for UIScreen class. Creates

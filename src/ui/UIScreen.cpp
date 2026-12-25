@@ -13,7 +13,7 @@ UIScreen::UIScreen(
 	const UIConfigLoader& configLoader
 )
 	: m_configLoader(configLoader)
-	, screen(sf::VideoMode({ width, height }), name)
+	, screen(sf::VideoMode::getDesktopMode(), name, sf::State::Fullscreen)
 {
 }
 
@@ -60,10 +60,9 @@ void UIScreen::openWindow(const std::string& windowName)
 
 void UIScreen::closeActiveWindow()
 {
-	if (windows.empty())
-		return;
-
-	windows.pop();
+	if (!windows.empty()) {
+		m_closeActiveWindowRequested = true;
+	}
 }
 
 void UIScreen::handleEvents()
@@ -71,10 +70,22 @@ void UIScreen::handleEvents()
 	while (const std::optional event = screen.pollEvent()) {
 		if (event->is<sf::Event::Closed>()) {
 			screen.close();
+			continue;
 		}
 
-		if (getActiveWindow()) {
-			getActiveWindow()->handleEvent(*event, screen);
+		if (UIWindow* activeWindow = getActiveWindow()) {
+			activeWindow->handleEvent(*event, screen);
+		}
+
+		/*
+		 * Process the window close request after event handling.
+		 */
+		if (m_closeActiveWindowRequested) {
+			m_closeActiveWindowRequested = false;
+
+			if (!windows.empty()) {
+				windows.pop();
+			}
 		}
 	}
 }
