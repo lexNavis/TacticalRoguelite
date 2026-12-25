@@ -1,12 +1,15 @@
 #pragma once
 
 #include "SFML/Graphics.hpp"
-
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <functional>
 
+#include "ui/UIEvent.hpp"
+
+class UIWindow;
 class UIComponentFactory;
 /*!
  *  @brief Class for all app's components
@@ -24,14 +27,23 @@ protected:
     };
 
 public:
+    
+    /* Callback function for component */
+    using Callback = std::function<void()>;
 
     UIComponent(
+        UIWindow& window,
         std::string newName,
         sf::Vector2f newPosition = { 0.f, 0.f },
         sf::Vector2f newSize = { 400.f, 400.f }
     );
 
     virtual ~UIComponent() = default;
+
+    /*!
+     *  @brief Set callback function
+     */
+    void setCallback(Callback callback);
 
     /*!
      *  @brief Get component name
@@ -77,8 +89,18 @@ public:
      *  @brief Draws component
      */
     virtual void render(sf::RenderTarget& target) const = 0;
+    /*!
+     *  @brief Perfom action based on interaction type
+     */
+    virtual void handleEvent(const UIEvent& event) = 0;
+
+    UIWindow& getWindow();
 
 protected:
+    /*!
+     *  @brief Signal of state change
+     */
+     void notify();
 
     std::unordered_map<std::string, ComponentTextures> m_textures;
     std::optional<sf::Sprite> m_templateSprite;
@@ -97,4 +119,6 @@ private:
     sf::Vector2f m_position;                    ///< @brief Component's top-left coordinate
     sf::Vector2f m_size;                        ///< @brief Component's width and height
     std::string m_activeState;                  ///< @brief Component's active state
+    Callback m_callback;                        ///< @brief Component's callback function
+    UIWindow& m_window;
 };

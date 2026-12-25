@@ -4,14 +4,21 @@
 #include <utility>
 
 UIComponent::UIComponent(
+    UIWindow& window,
     std::string newName,
     sf::Vector2f newPosition,
     sf::Vector2f newSize
 )
-    : m_name(std::move(newName)),
+    : m_window(window),
+    m_name(std::move(newName)),
     m_position(newPosition),
     m_size(newSize)
 {
+}
+
+void UIComponent::setCallback(Callback callback)
+{
+  m_callback = std::move(callback);
 }
 
 const std::string& UIComponent::getName() const
@@ -89,6 +96,17 @@ void UIComponent::setSize(sf::Vector2f newSize)
             m_size.y / textureSize.y
             });
     }
+}
+
+UIWindow& UIComponent::getWindow()
+{
+  return m_window;
+}
+
+void UIComponent::notify()
+{
+  if (m_callback)
+    m_callback();
 }
 
 void UIComponent::addState(
