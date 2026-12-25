@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <unordered_set>
 #include <utility>
+#include <iostream>
 
 using json = nlohmann::json;
 
@@ -306,6 +307,20 @@ import.get<std::string>().empty()) {
                 );
             }
 
+            /* Check for unnessesary action object */
+            if (componentData.contains("action")) {
+              const json& actionData = componentData["action"];
+              if (!actionData.is_object()) {
+                std::cerr << "Warning: " << componentContext
+                  << ".action must be an object\n";
+              }
+              else {
+                ActionConfig action;
+                action.type = actionData.value("type", "unknown");
+                action.target = actionData.value("target", "unknown");
+                component.action = action;
+              }
+            }
             config.components.push_back(std::move(component));
         }
 
