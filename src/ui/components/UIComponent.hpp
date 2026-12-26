@@ -70,6 +70,8 @@ public:
      */
     virtual void setActiveState(const std::string& newState);
 
+    virtual void setCommonState();
+
     /*!
      *  @brief Get component size
      */

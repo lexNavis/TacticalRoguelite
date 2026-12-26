@@ -1,0 +1,50 @@
+#pragma once
+
+#include "UIComponent.hpp"
+#include "ui/UIEvent.hpp"
+
+class RotaryKnob : public UIComponent {
+public:
+  RotaryKnob(
+    UIWindow& window,
+    std::string newName,
+    int statesCount,
+    int maxStates,
+    sf::Vector2f newPosition = { 0.f, 0.f },
+    sf::Vector2f newSize = { 400.f, 400.f }
+  );
+
+  /*!
+   *  @brief Return button global bounds
+   */
+  sf::FloatRect getBounds() const override;
+
+  /*!
+   *  @brief Draws button
+   */
+  void render(sf::RenderTarget& target) const override;
+
+  virtual void handleEvent(const UIEvent& event) override;
+
+  void setSpriteOrigins();
+
+  void setCommonState() override;
+
+  void setActiveState(const std::string& newState) override;
+
+private:
+  /*!
+   *  @brief Switch knob state to next, if it is possible
+   */
+  void switchToNextState();
+  /*!
+   *  @brief Switch knob state to previous, if it is possible
+   */
+  void switchToPreviousState();
+
+private:
+  int m_currentState = 0;             /*!< @brief Current knob state */
+  int m_maxStates = 0;                /*!< @brief Max knob states possible. Used for appropriate rendering */
+  int m_statesCount = 0;              /*!< @brief Real knob states count */
+  sf::Angle m_radiansPerState;        /*!< @brief How many radians should we rotate knob to switch state */
+};

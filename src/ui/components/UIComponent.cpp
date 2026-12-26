@@ -75,6 +75,11 @@ void UIComponent::setActiveState(const std::string& newState)
   m_activeState = newState;
 }
 
+void UIComponent::setCommonState()
+{
+  setActiveState("common");
+}
+
 const sf::Vector2f& UIComponent::getSize() const
 {
     return m_size;

@@ -17,10 +17,6 @@ void UIWindow::handleEvent(
     const auto* mouseEvent =
       event.getIf<sf::Event::MouseButtonPressed>();
 
-    if (mouseEvent->button != sf::Mouse::Button::Left) {
-      return;
-    }
-
     setIsMousePressed(true);
 
     const sf::Vector2f mousePosition =
@@ -39,15 +35,10 @@ void UIWindow::handleEvent(
   }
 
   /* Handle the end of a mouse click. */
-  /* Handle the end of a mouse click. */
   else if (event.is<sf::Event::MouseButtonReleased>())
   {
     const auto* mouseEvent =
       event.getIf<sf::Event::MouseButtonReleased>();
-
-    if (mouseEvent->button != sf::Mouse::Button::Left) {
-      return;
-    }
 
     const sf::Vector2f mousePosition =
       screen.mapPixelToCoords(mouseEvent->position);
@@ -197,9 +188,9 @@ void UIWindow::setActiveComponent(UIComponent* component)
 	}
 
 	/* Reset the previous component. */
-	if (oldComponent) {
-		oldComponent->setActiveState("common");
-	}
+  if (oldComponent) {
+    oldComponent->setCommonState();
+  }
 
 	m_activeComponent = component;
 }
