@@ -44,40 +44,34 @@ void UIComponent::setPosition(sf::Vector2f newPosition)
     }
 }
 
-const std::string& UIComponent::getActiveState() const
+void UIComponent::handleEvent(const UIEvent& event)
 {
-    return m_activeState;
-}
-
-void UIComponent::setActiveState(const std::string& newState)
-{
-  const auto it = m_textures.find(newState);
-
-  if (it == m_textures.end()) {
-    throw std::invalid_argument(
-      "UIComponent: attempt to activate an unregistered state: " + newState
-    );
+  switch (event.type) {
+  case UIEventType::PointerEnter: {
+    onPointerEnter(event);
+    break;
   }
-
-  m_templateSprite.emplace(it->second.templateTexture);
-
-  if (it->second.labelTexture.getSize().x > 0 &&
-    it->second.labelTexture.getSize().y > 0) {
-    m_labelSprite.emplace(it->second.labelTexture);
+  case UIEventType::PointerLeave: {
+    onPointerLeave(event);
+    break;
   }
-  else {
-    m_labelSprite.reset();
+  case UIEventType::PointerPress: {
+    onPointerPress(event);
+    break;
   }
-
-  setPosition(m_position);
-  setSize(m_size);
-
-  m_activeState = newState;
-}
-
-void UIComponent::setCommonState()
-{
-  setActiveState("common");
+  case UIEventType::PointerRelease: {
+    onPointerRelease(event);
+    break;
+  }
+  case UIEventType::PointerClick: {
+    onPointerClick(event);
+    break;
+  }
+  case UIEventType::PointerMove: {
+    onPointerMove(event);
+    break;
+  }
+  }
 }
 
 const sf::Vector2f& UIComponent::getSize() const
@@ -112,7 +106,7 @@ void UIComponent::setSize(sf::Vector2f newSize)
 
 UIWindow& UIComponent::getWindow()
 {
-  return m_window;
+    return m_window;
 }
 
 void UIComponent::notify()
@@ -122,18 +116,42 @@ void UIComponent::notify()
 }
 
 void UIComponent::addState(
-    const std::string& newState,
+    const std::string& state,
     ComponentTextures textures
 )
 {
     const auto [it, inserted] = m_textures.emplace(
-        newState,
+        state,
         std::move(textures)
     );
 
     if (!inserted) {
         throw std::invalid_argument(
-            "UIComponent: duplicate state: " + newState
+            "UIComponent: duplicate state: " + state
         );
     }
+}
+
+void UIComponent::applyStateTextures(const std::string& state)
+{
+  const auto it = m_textures.find(state);
+
+  if (it == m_textures.end()) {
+    throw std::invalid_argument(
+      "UIComponent: attempt to activate an unregistered state: " + state
+    );
+  }
+
+  m_templateSprite.emplace(it->second.templateTexture);
+
+  if (it->second.labelTexture.getSize().x > 0 &&
+    it->second.labelTexture.getSize().y > 0) {
+    m_labelSprite.emplace(it->second.labelTexture);
+  }
+  else {
+    m_labelSprite.reset();
+  }
+
+  setPosition(m_position);
+  setSize(m_size);
 }

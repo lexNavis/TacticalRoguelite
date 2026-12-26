@@ -3,11 +3,17 @@
 #include "UIComponent.hpp"
 #include "ui/UIEvent.hpp"
 
-/*!
- *  @brief Class for all app's buttons
- */
+#include <optional>
+#include <string_view>
+
 class Button : public UIComponent {
 public:
+    enum class State {
+        Common,
+        Hovered,
+        Pressed
+    };
+
     Button(
         UIWindow& window,
         std::string newName,
@@ -15,15 +21,25 @@ public:
         sf::Vector2f newSize = { 400.f, 400.f }
     );
 
-    /*!
-     *  @brief Return button global bounds
-     */
-    sf::FloatRect getBounds() const override;
+    static std::string_view stateKey(State state);
+    static std::optional<State> stateFromKey(std::string_view key);
 
-    /*!
-     *  @brief Draws button
-     */
+    void setState(State state);
+    State getState() const;
+
+    void addState(State state, ComponentTextures textures);
+
+    sf::FloatRect getBounds() const override;
     void render(sf::RenderTarget& target) const override;
 
-    virtual void handleEvent(const UIEvent& event) override;
+protected:
+    void onPointerEnter(const UIEvent& event) override;
+    void onPointerLeave(const UIEvent& event) override;
+    void onPointerPress(const UIEvent& event) override;
+    void onPointerRelease(const UIEvent& event) override;
+    void onPointerClick(const UIEvent& event) override;
+    void resetState() override;
+
+private:
+    State m_state = State::Common;
 };

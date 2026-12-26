@@ -93,8 +93,17 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
           continue;
         }
 
-        const std::string state =
+        const std::string stateName =
           entry.path().filename().string();
+
+        const auto state = Button::stateFromKey(stateName);
+
+        if (!state.has_value()) {
+          throw std::runtime_error(
+            "UIComponentFactory: unknown button state '" + stateName +
+            "' for button '" + config.name + "'"
+          );
+        }
 
         const auto& statePath = entry.path();
 
@@ -119,11 +128,11 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
           }
         }
 
-        button->addState(state, std::move(textures));
+        button->addState(*state, std::move(textures));
       }
     }
 
-    button->setActiveState("common");
+    button->setState(Button::State::Common);
 
     return button;
   }
@@ -166,11 +175,10 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
      * Register identical textures for all rotary knob states.
      */
     for (unsigned int i = 0; i < cfg->statesCount; ++i) {
-      knob->addState(std::to_string(i), textures);
+      knob->addState(static_cast<int>(i), textures);
     }
 
-    knob->setActiveState("0");
-    knob->setSpriteOrigins();
+    knob->setState(0);
     knob->setPosition({
       config.position.x + config.size.x / 2.f,
       config.position.y + config.size.y / 2.f
@@ -313,7 +321,7 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
     /*
      * Create identical textures for all button states.
      */
-    button.addState("common", textures);
-    button.addState("hovered", textures);
-    button.addState("pressed", std::move(textures));
+    button.addState(Button::State::Common, textures);
+    button.addState(Button::State::Hovered, textures);
+    button.addState(Button::State::Pressed, std::move(textures));
   }

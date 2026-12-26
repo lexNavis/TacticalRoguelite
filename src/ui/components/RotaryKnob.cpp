@@ -1,5 +1,8 @@
 #include "RotaryKnob.hpp"
 #include <numbers>
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 RotaryKnob::RotaryKnob(
   UIWindow& window,
@@ -58,28 +61,61 @@ void RotaryKnob::render(sf::RenderTarget& target) const
   }
 }
 
-void RotaryKnob::handleEvent(const UIEvent& event)
+void RotaryKnob::onPointerClick(const UIEvent& event)
 {
-  /* Here we handle mouse clicks: 
-   * - Left-click - move back
-   * - Right-click - move forward */
-  switch (event.type) {
-  case UIEventType::PointerClick: {
-    if (event.button.has_value()) {
-      if (event.button == sf::Mouse::Button::Left) {
-        switchToPreviousState();
-      }
-      else if (event.button == sf::Mouse::Button::Right) {
-        switchToNextState();
-      }
-    }
+  /* Left-click moves back, right-click moves forward. */
+  if (!event.button.has_value()) {
+    return;
+  }
 
-    break;
+  if (event.button == sf::Mouse::Button::Left) {
+    switchToPreviousState();
   }
-  default: {
-    break;
+  else if (event.button == sf::Mouse::Button::Right) {
+    switchToNextState();
   }
+}
+
+int RotaryKnob::getState() const
+{
+  return m_currentState;
+}
+
+void RotaryKnob::setState(int state)
+{
+  if (state < 0 || state >= m_statesCount) {
+    throw std::out_of_range(
+      "RotaryKnob '" + getName() + "': state out of range: " +
+      std::to_string(state)
+    );
   }
+
+  const bool changed = (state != m_currentState);
+  m_currentState = state;
+
+  applyStateTextures(std::to_string(m_currentState));
+  setSpriteOrigins();
+
+  const sf::Angle rotation =
+    m_radiansPerState * static_cast<float>(m_currentState);
+
+  if (m_templateSprite) {
+    m_templateSprite->setRotation(rotation);
+  }
+
+  if (changed && m_stateChangedCallback) {
+    m_stateChangedCallback(m_currentState);
+  }
+}
+
+void RotaryKnob::setStateChangedCallback(StateChangedCallback callback)
+{
+  m_stateChangedCallback = std::move(callback);
+}
+
+void RotaryKnob::addState(int state, ComponentTextures textures)
+{
+  UIComponent::addState(std::to_string(state), std::move(textures));
 }
 
 void RotaryKnob::setSpriteOrigins()
@@ -103,38 +139,16 @@ void RotaryKnob::setSpriteOrigins()
   }
 }
 
-void RotaryKnob::setCommonState()
-{
-  /* Preserve the currently selected state. */
-}
-
-void RotaryKnob::setActiveState(const std::string& newState)
-{
-  UIComponent::setActiveState(newState);
-  setSpriteOrigins();
-
-  const sf::Angle rotation =
-    m_radiansPerState * static_cast<float>(m_currentState);
-
-  if (m_templateSprite) {
-    m_templateSprite->setRotation(rotation);
-  }
-}
-
 void RotaryKnob::switchToNextState()
 {
   if (m_currentState < m_statesCount - 1) {
-    ++m_currentState;
-
-    setActiveState(std::to_string(m_currentState));
+    setState(m_currentState + 1);
   }
 }
 
 void RotaryKnob::switchToPreviousState()
 {
   if (m_currentState > 0) {
-    --m_currentState;
-
-    setActiveState(std::to_string(m_currentState));
+    setState(m_currentState - 1);
   }
 }

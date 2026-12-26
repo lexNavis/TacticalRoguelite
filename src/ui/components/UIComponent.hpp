@@ -27,7 +27,7 @@ protected:
     };
 
 public:
-    
+
     /* Callback function for component */
     using Callback = std::function<void()>;
 
@@ -61,18 +61,6 @@ public:
     virtual void setPosition(sf::Vector2f newPosition);
 
     /*!
-     *  @brief Get component active state
-     */
-    const std::string& getActiveState() const;
-
-    /*!
-     *  @brief Set component active state
-     */
-    virtual void setActiveState(const std::string& newState);
-
-    virtual void setCommonState();
-
-    /*!
      *  @brief Get component size
      */
     const sf::Vector2f& getSize() const;
@@ -91,36 +79,55 @@ public:
      *  @brief Draws component
      */
     virtual void render(sf::RenderTarget& target) const = 0;
+
     /*!
-     *  @brief Perfom action based on interaction type
+     *  @brief Dispatches the event to the matching onPointer* hook
      */
-    virtual void handleEvent(const UIEvent& event) = 0;
+    void handleEvent(const UIEvent& event);
+
+    /*!
+     *  @brief Called by UIWindow when the component stops being active
+     */
+    virtual void resetState() {}
 
     UIWindow& getWindow();
 
 protected:
+    /* Interaction hooks override only what the component supports */
+
+    virtual void onPointerEnter(const UIEvent& event) {}
+    virtual void onPointerLeave(const UIEvent& event) {}
+    virtual void onPointerPress(const UIEvent& event) {}
+    virtual void onPointerRelease(const UIEvent& event) {}
+    virtual void onPointerClick(const UIEvent& event) {}
+    virtual void onPointerMove(const UIEvent& event) {}
+
     /*!
      *  @brief Signal of state change
      */
-     void notify();
+    void notify();
+
+    /*!
+     *  @brief Register a state and its textures under a string key
+     */
+    void addState(
+        const std::string& state,
+        ComponentTextures textures
+    );
+
+    /*!
+     *  @brief Activate textures registered under a string key
+     */
+    void applyStateTextures(const std::string& state);
 
     std::unordered_map<std::string, ComponentTextures> m_textures;
     std::optional<sf::Sprite> m_templateSprite;
     std::optional<sf::Sprite> m_labelSprite;
-private:
-    /*!
-     *  @brief Add new state and its textures
-     */
-    void addState(
-        const std::string& newState,
-        ComponentTextures textures
-    );
 
 private:
     std::string m_name;                         ///< @brief Component's name
     sf::Vector2f m_position;                    ///< @brief Component's top-left coordinate
     sf::Vector2f m_size;                        ///< @brief Component's width and height
-    std::string m_activeState;                  ///< @brief Component's active state
     Callback m_callback;                        ///< @brief Component's callback function
     UIWindow& m_window;
 };

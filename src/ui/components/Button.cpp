@@ -1,5 +1,39 @@
 #include "Button.hpp"
 
+#include <array>
+#include <stdexcept>
+#include <utility>
+
+namespace {
+
+constexpr std::array<std::pair<std::string_view, Button::State>, 3> kStateKeys{{
+    { "common", Button::State::Common },
+    { "hovered", Button::State::Hovered },
+    { "pressed", Button::State::Pressed }
+}};
+
+} // namespace
+
+std::string_view Button::stateKey(State state)
+{
+    for (const auto& [key, value] : kStateKeys) {
+        if (value == state) {
+            return key;
+        }
+    }
+    return {};
+}
+
+std::optional<Button::State> Button::stateFromKey(std::string_view key)
+{
+    for (const auto& [name, value] : kStateKeys) {
+        if (name == key) {
+            return value;
+        }
+    }
+    return std::nullopt;
+}
+
 Button::Button(
     UIWindow& window,
     std::string newName,
@@ -13,6 +47,22 @@ Button::Button(
         newSize
     )
 {
+}
+
+void Button::setState(State state)
+{
+    m_state = state;
+    applyStateTextures(std::string(stateKey(state)));
+}
+
+Button::State Button::getState() const
+{
+    return m_state;
+}
+
+void Button::addState(State state, ComponentTextures textures)
+{
+    UIComponent::addState(std::string(stateKey(state)), std::move(textures));
 }
 
 sf::FloatRect Button::getBounds() const
@@ -41,31 +91,32 @@ void Button::render(sf::RenderTarget& target) const
   }
 }
 
-void Button::handleEvent(const UIEvent& event)
+void Button::onPointerEnter(const UIEvent&)
 {
-  switch (event.type) {
-  case UIEventType::PointerEnter: {
-    setActiveState("hovered");
-    break;
-  }
-  case UIEventType::PointerLeave: {
-    setActiveState("common");
-    break;
-  }
-  case UIEventType::PointerPress: {
-    setActiveState("pressed");
-    break;
-  }
-  case UIEventType::PointerRelease: {
-    setActiveState("hovered");
-    break;
-  }
-  case UIEventType::PointerClick: {
+    setState(State::Hovered);
+}
+
+void Button::onPointerLeave(const UIEvent&)
+{
+    setState(State::Common);
+}
+
+void Button::onPointerPress(const UIEvent&)
+{
+    setState(State::Pressed);
+}
+
+void Button::onPointerRelease(const UIEvent&)
+{
+    setState(State::Hovered);
+}
+
+void Button::onPointerClick(const UIEvent&)
+{
     notify();
-    break;
-  }
-  default: {
-    break;
-  }
-  }
+}
+
+void Button::resetState()
+{
+    setState(State::Common);
 }

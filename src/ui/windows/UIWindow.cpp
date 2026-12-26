@@ -188,7 +188,7 @@ void UIWindow::setActiveComponent(UIComponent* component)
 
 	/* Reset the previous component. */
   if (oldComponent) {
-    oldComponent->setCommonState();
+    oldComponent->resetState();
   }
 
 	m_activeComponent = component;

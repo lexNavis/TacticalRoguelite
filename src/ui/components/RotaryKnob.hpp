@@ -3,8 +3,12 @@
 #include "UIComponent.hpp"
 #include "ui/UIEvent.hpp"
 
+#include <functional>
+
 class RotaryKnob : public UIComponent {
 public:
+  using StateChangedCallback = std::function<void(int)>;
+
   RotaryKnob(
     UIWindow& window,
     std::string newName,
@@ -24,13 +28,17 @@ public:
    */
   void render(sf::RenderTarget& target) const override;
 
-  virtual void handleEvent(const UIEvent& event) override;
+  int getState() const;
+  void setState(int state);
+
+  void setStateChangedCallback(StateChangedCallback callback);
+
+  void addState(int state, ComponentTextures textures);
 
   void setSpriteOrigins();
 
-  void setCommonState() override;
-
-  void setActiveState(const std::string& newState) override;
+protected:
+  void onPointerClick(const UIEvent& event) override;
 
 private:
   /*!
@@ -47,4 +55,5 @@ private:
   int m_maxStates = 0;                /*!< @brief Max knob states possible. Used for appropriate rendering */
   int m_statesCount = 0;              /*!< @brief Real knob states count */
   sf::Angle m_radiansPerState;        /*!< @brief How many radians should we rotate knob to switch state */
+  StateChangedCallback m_stateChangedCallback;
 };
