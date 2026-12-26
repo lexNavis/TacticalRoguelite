@@ -40,8 +40,8 @@
       "type": "rotary_knob",
       "name": "scenario_selector",
       "position": {
-        "x": 1600,
-        "y": 800
+        "x": 1647,
+        "y": 825
       },
       "size": {
         "x": 152,
