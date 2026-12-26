@@ -76,17 +76,18 @@ void UIWindow::handleEvent(
       }
     }
 
-    if (component) {
+    /* Only when the active component actually changed after the release:
+     * the same component that was pressed stays active — no extra PointerEnter. */
+    if (component != pressedComponent) {
       setActiveComponent(component);
 
-      component->handleEvent({
-          UIEventType::PointerEnter,
-          std::nullopt,
-          mousePosition
-        });
-    }
-    else {
-      setActiveComponent(nullptr);
+      if (component) {
+        component->handleEvent({
+            UIEventType::PointerEnter,
+            std::nullopt,
+            mousePosition
+          });
+      }
     }
 
     setIsMousePressed(false);
@@ -138,14 +139,12 @@ void UIWindow::handleEvent(
   }
 }
 
-void UIWindow::update()
-{
-}
-
 void UIWindow::render(sf::RenderTarget& target)
 {
 	/* Draw the background first. */
-	target.draw(*m_backgroundSprite);
+	if (m_backgroundSprite) {
+		target.draw(*m_backgroundSprite);
+	}
 
 	/* Draw all menu components above the background. */
 	for (const auto& component : getComponents()) {

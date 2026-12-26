@@ -45,19 +45,10 @@ public:
      *  Derived classes implement the handling of relevant events,
      *  such as mouse movement and button presses.
      */
-    virtual void handleEvent(
+    void handleEvent(
         const sf::Event& event,
         const sf::RenderWindow& screen
     );
-
-    /*!
-     *  @brief Updates the internal state of the window.
-     *
-     *  Called during the application's update cycle.
-     *  The implementation may update animations, component states
-     *  or other time-dependent interface behavior.
-     */
-    virtual void update();
 
     /*!
      *  @brief Renders the window contents.
@@ -66,7 +57,7 @@ public:
      *  The window does not own the render target. It receives a reference
      *  to the target managed by the application screen.
      */
-    virtual void render(sf::RenderTarget& target);
+    void render(sf::RenderTarget& target);
 
     /*!
      *  @brief Returns the window name.
@@ -105,7 +96,7 @@ public:
      *  @brief Sets the component currently associated with mouse interaction.
      *  @param component Pointer to the component, or nullptr to clear it.
      */
-    virtual void setActiveComponent(UIComponent* component);
+    void setActiveComponent(UIComponent* component);
 
     /*!
      *  @brief Checks whether the mouse button is currently held.
@@ -124,7 +115,7 @@ public:
      *  @param mousePos Mouse position in window coordinates.
      *  @return Pointer to the component under the cursor, or nullptr if none is found.
      */
-    virtual UIComponent* getEventComponent(sf::Vector2f mousePos);
+    UIComponent* getEventComponent(sf::Vector2f mousePos);
 
     /*!
      * @brief Provides read-only access to the component container.
