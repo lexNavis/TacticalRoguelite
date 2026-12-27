@@ -8,6 +8,7 @@ class UIWindow;
 class UIComponent;
 class Button;
 class RotaryKnob;
+struct ActionConfig;
 struct ComponentConfig;
 struct DefaultAppearanceConfig;
 
@@ -44,6 +45,14 @@ private:
     const ComponentConfig& config,
     const std::filesystem::path& windowRoot
    );
+  /*!
+   *  
+   */
+  static void configureComponentCallback(
+    UIComponent* component,
+    UIWindow& window,
+    const ActionConfig& action
+  );
   /*!
    *  @brief Creates texture for button based on text information
    */

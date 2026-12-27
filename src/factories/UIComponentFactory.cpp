@@ -62,35 +62,7 @@ std::unique_ptr<UIComponent> UIComponentFactory::createButton(
     const auto& action = *cfg->action;
     /* Get parent window to retrieve pointer to main screen */
     /* Set callback based on action type */
-
-    if (action.type == "open_window") {
-      button->setCallback([
-        windowPtr = &window,
-          target = action.target
-      ]() {
-          windowPtr->getScreen().openWindow(target);
-        });
-    }
-    else if (action.type == "close_window") {
-      button->setCallback([
-        windowPtr = &window
-      ]() {
-          windowPtr->getScreen().closeActiveWindow();
-        });
-    }
-    else if (action.type == "exit") {
-      button->setCallback([
-        windowPtr = &window
-      ]() {
-          windowPtr->getScreen().requestExit();
-        });
-    }
-    else {
-      throw std::invalid_argument(
-        "UIComponentFactory: unknown action type: " +
-        action.type
-      );
-    }
+    configureComponentCallback(button.get(), window, action);
   }
   /*
    * Select the texture creation method:
@@ -208,6 +180,42 @@ std::unique_ptr<UIComponent> UIComponentFactory::createRotaryKnob(
     });
 
   return knob;
+}
+
+void UIComponentFactory::configureComponentCallback(
+  UIComponent* component,
+  UIWindow& window,
+  const ActionConfig& action
+)
+{
+  if (action.type == "open_window") {
+    component->setCallback([
+      windowPtr = &window,
+        target = action.target
+    ]() {
+        windowPtr->getScreen().openWindow(target);
+      });
+  }
+  else if (action.type == "close_window") {
+    component->setCallback([
+      windowPtr = &window
+    ]() {
+        windowPtr->getScreen().closeActiveWindow();
+      });
+  }
+  else if (action.type == "exit") {
+    component->setCallback([
+      windowPtr = &window
+    ]() {
+        windowPtr->getScreen().requestExit();
+      });
+  }
+  else {
+    throw std::invalid_argument(
+      "UIComponentFactory: unknown action type: " +
+      action.type
+    );
+  }
 }
 
   void UIComponentFactory::addDefaultState(
