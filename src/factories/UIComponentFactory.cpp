@@ -25,172 +25,189 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
 )
 {
   if (config.type == "button") {
-    auto button = std::make_unique<Button>(
-      window,
-      config.name,
-      config.position,
-      config.size
-    );
-
-    /*
-     * Configure the button callback if an action is specified.
-     */
-    const ButtonConfig *cfg = std::get_if<ButtonConfig>(&config.specific);
-    if (!cfg) {
-      throw std::runtime_error(
-        "Component type and specific config do not match"
-      );
-    }
-    if (cfg->action) {
-      const auto& action = *cfg->action;
-
-      if (action.type == "open_window") {
-        button->setCallback([
-          windowPtr = &window,
-            target = action.target
-        ]() {
-            windowPtr->getScreen().openWindow(target);
-          });
-      }
-      else if (action.type == "close_window") {
-        button->setCallback([
-          windowPtr = &window
-        ]() {
-            windowPtr->getScreen().closeActiveWindow();
-          });
-      }
-      else if (action.type == "exit") {
-        button->setCallback([
-          windowPtr = &window
-        ]() {
-            windowPtr->getScreen().requestExit();
-          });
-      }
-      else {
-        throw std::invalid_argument(
-          "UIComponentFactory: unknown action type: " +
-          action.type
-        );
-      }
-    }
-
-    /*
-     * Select the texture creation method:
-     * generate textures from the default configuration
-     * or load existing texture files.
-     */
-    if (cfg->defaultAppearance) {
-      addDefaultState(*button, *cfg->defaultAppearance, config.size);
-    }
-    else {
-      const auto statesRoot =
-        windowRoot / "buttons" / config.name / "export";
-
-      for (const auto& entry :
-        std::filesystem::directory_iterator(statesRoot))
-      {
-        if (!entry.is_directory()) {
-          continue;
-        }
-
-        const std::string stateName =
-          entry.path().filename().string();
-
-        const auto state = Button::stateFromKey(stateName);
-
-        if (!state.has_value()) {
-          throw std::runtime_error(
-            "UIComponentFactory: unknown button state '" + stateName +
-            "' for button '" + config.name + "'"
-          );
-        }
-
-        const auto& statePath = entry.path();
-
-        UIComponent::ComponentTextures textures;
-
-        const auto templatePath = statePath / "template.png";
-        const auto labelPath = statePath / "label.png";
-
-        if (!textures.templateTexture.loadFromFile(templatePath)) {
-          throw std::runtime_error(
-            "UIComponentFactory: failed to load texture: " +
-            templatePath.string()
-          );
-        }
-
-        if (std::filesystem::exists(labelPath)) {
-          if (!textures.labelTexture.loadFromFile(labelPath)) {
-            throw std::runtime_error(
-              "UIComponentFactory: failed to load texture: " +
-              labelPath.string()
-            );
-          }
-        }
-
-        button->addState(*state, std::move(textures));
-      }
-    }
-
-    button->setState(Button::State::Common);
-
-    return button;
+    return createButton(window, config, windowRoot);
   }
   
   else if (config.type == "rotary_knob") {
-    const RotaryKnobConfig* cfg = std::get_if<RotaryKnobConfig>(&config.specific);
-    if (!cfg) {
-      throw std::runtime_error(
-        "Component type and specific config do not match"
-      );
-    }
-
-    auto knob = std::make_unique<RotaryKnob>(
-      window,
-      config.name,
-      cfg->statesCount,
-      cfg->maxStates,
-      config.position,
-      config.size
-    );
-
-    /*
-    * Load the rotary knob texture.
-    */
-    const auto statesRoot =
-      windowRoot / "rotary_knobs" / config.name / "export";
-
-    const auto templatePath = statesRoot / "template.png";
-
-    UIComponent::ComponentTextures textures;
-
-    if (!textures.templateTexture.loadFromFile(templatePath)) {
-      throw std::runtime_error(
-        "UIComponentFactory: failed to load texture: " +
-        templatePath.string()
-      );
-    }
-
-    /*
-     * Register identical textures for all rotary knob states.
-     */
-    for (unsigned int i = 0; i < cfg->statesCount; ++i) {
-      knob->addState(static_cast<int>(i), textures);
-    }
-
-    knob->setState(0);
-    knob->setPosition({
-      config.position.x + config.size.x / 2.f,
-      config.position.y + config.size.y / 2.f
-      });
-
-    return knob;
-
+    return createRotaryKnob(window, config, windowRoot);
   }
   throw std::invalid_argument(
     "UIComponentFactory: unknown component type: " + config.type
   );
 
+}
+
+std::unique_ptr<UIComponent> UIComponentFactory::createButton(
+  UIWindow& window,
+  const ComponentConfig& config,
+  const std::filesystem::path& windowRoot
+ )
+{
+  auto button = std::make_unique<Button>(
+    window,
+    config.name,
+    config.position,
+    config.size
+  );
+  /*
+   * Configure the button callback if an action is specified.
+   */
+  const ButtonConfig* cfg = std::get_if<ButtonConfig>(&config.specific);
+  if (!cfg) {
+    throw std::runtime_error(
+      "Component type and specific config do not match"
+    );
+  }
+  if (cfg->action) {
+    const auto& action = *cfg->action;
+    /* Get parent window to retrieve pointer to main screen */
+    /* Set callback based on action type */
+
+    if (action.type == "open_window") {
+      button->setCallback([
+        windowPtr = &window,
+          target = action.target
+      ]() {
+          windowPtr->getScreen().openWindow(target);
+        });
+    }
+    else if (action.type == "close_window") {
+      button->setCallback([
+        windowPtr = &window
+      ]() {
+          windowPtr->getScreen().closeActiveWindow();
+        });
+    }
+    else if (action.type == "exit") {
+      button->setCallback([
+        windowPtr = &window
+      ]() {
+          windowPtr->getScreen().requestExit();
+        });
+    }
+    else {
+      throw std::invalid_argument(
+        "UIComponentFactory: unknown action type: " +
+        action.type
+      );
+    }
+  }
+  /*
+   * Select the texture creation method:
+   * generate textures from the default configuration
+   * or load existing texture files.
+   */
+  if (cfg->defaultAppearance) {
+    addDefaultState(*button, *cfg->defaultAppearance, config.size);
+  }
+  else {
+    const auto statesRoot =
+      windowRoot / "buttons" / config.name / "export";
+
+    for (const auto& entry :
+      std::filesystem::directory_iterator(statesRoot))
+    {
+      if (!entry.is_directory()) {
+        continue;
+      }
+
+      const std::string stateName =
+        entry.path().filename().string();
+
+      const auto state = Button::stateFromKey(stateName);
+
+      if (!state.has_value()) {
+        throw std::runtime_error(
+          "UIComponentFactory: unknown button state '" + stateName +
+          "' for button '" + config.name + "'"
+        );
+      }
+
+      const auto& statePath = entry.path();
+
+      UIComponent::ComponentTextures textures;
+
+      const auto templatePath = statePath / "template.png";
+      const auto labelPath = statePath / "label.png";
+
+      if (!textures.templateTexture.loadFromFile(templatePath)) {
+        throw std::runtime_error(
+          "UIComponentFactory: failed to load texture: " +
+          templatePath.string()
+        );
+      }
+
+      if (std::filesystem::exists(labelPath)) {
+        if (!textures.labelTexture.loadFromFile(labelPath)) {
+          throw std::runtime_error(
+            "UIComponentFactory: failed to load texture: " +
+            labelPath.string()
+          );
+        }
+      }
+
+      button->addState(*state, std::move(textures));
+    }
+  }
+
+  button->setState(Button::State::Common);
+
+  return button;
+}
+
+std::unique_ptr<UIComponent> UIComponentFactory::createRotaryKnob(
+  UIWindow& window,
+  const ComponentConfig& config,
+  const std::filesystem::path& windowRoot
+)
+{
+  const RotaryKnobConfig* cfg = std::get_if<RotaryKnobConfig>(&config.specific);
+  if (!cfg) {
+    throw std::runtime_error(
+      "Component type and specific config do not match"
+    );
+  }
+
+  auto knob = std::make_unique<RotaryKnob>(
+    window,
+    config.name,
+    cfg->statesCount,
+    cfg->maxStates,
+    config.position,
+    config.size
+  );
+
+  /*
+  * Load the rotary knob texture.
+  */
+  const auto statesRoot =
+    windowRoot / "rotary_knobs" / config.name / "export";
+
+  const auto templatePath = statesRoot / "template.png";
+
+  UIComponent::ComponentTextures textures;
+
+  if (!textures.templateTexture.loadFromFile(templatePath)) {
+    throw std::runtime_error(
+      "UIComponentFactory: failed to load texture: " +
+      templatePath.string()
+    );
+  }
+
+  /*
+   * Register identical textures for all rotary knob states.
+   */
+  for (unsigned int i = 0; i < cfg->statesCount; ++i) {
+    knob->addState(static_cast<int>(i), textures);
+  }
+
+  knob->setState(0);
+  knob->setPosition({
+    config.position.x + config.size.x / 2.f,
+    config.position.y + config.size.y / 2.f
+    });
+
+  return knob;
 }
 
   void UIComponentFactory::addDefaultState(
