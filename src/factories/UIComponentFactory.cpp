@@ -91,9 +91,11 @@ std::unique_ptr<UIComponent> UIComponentFactory::createButton(
       const std::string stateName =
         entry.path().filename().string();
 
-      const auto state = Button::stateFromKey(stateName);
-
-      if (!state.has_value()) {
+      if (
+        stateName != "common" &&
+        stateName != "hovered" &&
+        stateName != "pressed"
+        ) {
         throw std::runtime_error(
           "UIComponentFactory: unknown button state '" + stateName +
           "' for button '" + config.name + "'"
@@ -123,11 +125,11 @@ std::unique_ptr<UIComponent> UIComponentFactory::createButton(
         }
       }
 
-      button->addState(*state, std::move(textures));
+      button->addState(stateName, std::move(textures));
     }
   }
 
-  button->setState(Button::State::Common);
+  button->setState("common");
 
   return button;
 }
@@ -431,7 +433,7 @@ void UIComponentFactory::configureComponentCallback(
     /*
      * Create identical textures for all button states.
      */
-    button.addState(Button::State::Common, textures);
-    button.addState(Button::State::Hovered, textures);
-    button.addState(Button::State::Pressed, std::move(textures));
+    button.addState("common", textures);
+    button.addState("hovered", textures);
+    button.addState("pressed", std::move(textures));
   }
