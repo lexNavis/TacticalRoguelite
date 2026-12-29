@@ -37,6 +37,29 @@
       }
     },
     {
+      "type": "widget",
+      "name": "training_content",
+      "position": {
+        "x": 157,
+        "y": 133
+      },
+      "size": {
+        "x": 1320,
+        "y": 811
+      },
+      "initial_state": "movement",
+      "states": [
+        {
+          "name": "movement",
+          "texture": "noimage.png"
+        },
+        {
+          "name": "interaction",
+          "texture": "initial.png"
+        }
+      ]
+    },
+    {
       "type": "rotary_knob",
       "name": "scenario_selector",
       "position": {
@@ -49,17 +72,16 @@
       },
       "max_states": 12,
       "states_count": 2,
+      "action": {
+        "type": "switch_state",
+        "target": "training_content"
+      },
       "states": [
         {
-          "preview": null,
-          "action": null
+          "name": "movement"
         },
         {
-          "preview": "background/export/noimage.png",
-          "action": {
-            "type": "select_scenario",
-            "target": "training"
-          }
+          "name": "interaction"
         }
       ]
     }
