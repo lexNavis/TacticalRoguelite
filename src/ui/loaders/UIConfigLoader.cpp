@@ -1,4 +1,4 @@
-// UIConfigLoader.cpp — parses and validates JSON UI configuration.
+// UIConfigLoader.cpp parses and validates JSON UI configuration.
 // Errors are thrown as std::runtime_error with an exact context path.
 
 #include "UIConfigLoader.hpp"
@@ -103,7 +103,31 @@ json readJson(const std::filesystem::path& path)
     }
 }
 
-// Throws if the value is not a JSON object.
+// Throws if the object does not contain the field.
+void requireField(
+  const json& data,
+  const std::string& field,
+  const std::string& context
+)
+{
+  if (!data.contains(field)) {
+    throwMissingField(context, field);
+  }
+}
+
+// Throws if the data field is not a JSON object.
+void requireObject(
+  const json& data,
+  const std::string& field,
+  const std::string& context
+)
+{ 
+  requireField(data, field, context + "." + field);
+  if (!data.is_object()) {
+    throwContextError(context, "must be a JSON object");
+  }
+}
+
 void requireObject(
     const json& data,
     const std::string& context
@@ -111,18 +135,6 @@ void requireObject(
 {
     if (!data.is_object()) {
         throwContextError(context, "must be a JSON object");
-    }
-}
-
-// Throws if the object does not contain the field.
-void requireField(
-    const json& data,
-    const std::string& field,
-    const std::string& context
-)
-{
-    if (!data.contains(field)) {
-        throwMissingField(context, field);
     }
 }
 
@@ -474,8 +486,10 @@ RotaryKnobConfig parseRotaryKnobConfig(
         );
     }
 
-    requireField(data, "states", context);
-
+    /* Parse knob action */
+    requireObject(data, "action", context);
+    config.action = parseAction(data["action"], context + ".action");
+ 
     if (!data["states"].is_array()) {
         throwContextError(
             context + ".states", "must be an array"
@@ -499,48 +513,74 @@ RotaryKnobConfig parseRotaryKnobConfig(
 
         RotaryKnobStateConfig state;
 
-        if (stateData.contains("preview") &&
-            !stateData["preview"].is_null()) {
+        if (stateData.contains("name") &&
+            !stateData["name"].is_null()) {
 
-            if (!stateData["preview"].is_string()) {
+            if (!stateData["name"].is_string()) {
                 throwContextError(
-                    stateContext + ".preview",
+                    stateContext + ".name",
                     "must be a string or null"
                 );
             }
 
-            const std::string preview =
-                stateData["preview"].get<std::string>();
+            const std::string name =
+                stateData["name"].get<std::string>();
 
-            if (preview.empty()) {
+            if (name.empty()) {
                 throwInvalidValue(
-                    stateContext, "preview", "cannot be empty"
+                    stateContext, "name", "cannot be empty"
                 );
             }
 
-            const std::filesystem::path previewPath(preview);
-
-            if (previewPath.is_absolute()) {
-                throwContextError(
-                    stateContext + ".preview",
-                    "must be relative to window_root"
-                );
-            }
-
-            state.preview = resolvePath(windowRoot, preview);
-        }
-
-        if (stateData.contains("action")) {
-            state.action = parseAction(
-                stateData["action"],
-                stateContext + ".action"
-            );
+            state.name = name;
         }
 
         config.states.push_back(std::move(state));
     }
 
     return config;
+}
+
+WidgetConfig parseWidgetConfig(
+  const json& data,
+  const std::filesystem::path& windowRoot,
+  const std::string& context
+)
+{
+  requireObject(data, context);
+
+  WidgetConfig config;
+
+  requireField(data, "initial_state", context);
+
+  config.initialState = readString(
+    data, "initial_state", context
+  );
+
+  requireField(data, "states", context);
+
+  if (!data["states"].is_array()) {
+    throwContextError(
+      context + ".states", "must be an array"
+    );
+  }
+
+  for (std::size_t i = 0; i < data["states"].size(); ++i) {
+    const json& stateData = data["states"][i];
+
+    const std::string stateContext =
+      context + ".states[" + std::to_string(i) + "]";
+
+    requireObject(stateData, stateContext);
+    WidgetStateConfig state;
+    requireField(stateData, "name", stateContext);
+    state.name = readString(stateData, "name", stateContext);
+    requireField(stateData, "texture", stateContext);
+    state.texture = readString(stateData, "texture", stateContext);
+    config.states.push_back(state);
+  }
+
+  return config;
 }
 
 // Reads window / window_root / background and each component with per-type specifics.
@@ -642,25 +682,20 @@ WindowConfig parseWindowConfig(
             component.specific = std::move(buttonConfig);
         }
         else if (component.type == "rotary_knob") {
-            if (componentData.contains("action")) {
-                throwContextError(
-                    componentContext + ".action",
-                    "must be defined inside rotary_knob states"
-                );
-            }
-
-            if (componentData.contains("default")) {
-                throwContextError(
-                    componentContext + ".default",
-                    "is only supported for button components"
-                );
-            }
 
             component.specific = parseRotaryKnobConfig(
                 componentData,
                 config.windowRoot,
                 componentContext
             );
+        }
+        else if (component.type == "widget") {
+
+          component.specific = parseWidgetConfig(
+            componentData,
+            config.windowRoot,
+            componentContext
+          );
         }
         else {
             throwConfigError(
@@ -762,20 +797,20 @@ void validateWindowActions(
                     );
                 }
             }
-            else if (const auto* knobConfig =
-                    std::get_if<RotaryKnobConfig>(&component.specific)) {
+            //else if (const auto* knobConfig =
+            //        std::get_if<RotaryKnobConfig>(&component.specific)) {
 
-                for (std::size_t i = 0; i < knobConfig->states.size(); ++i) {
-                    if (knobConfig->states[i].action.has_value()) {
-                        validateAction(
-                            *knobConfig->states[i].action,
-                            context + ", state " + std::to_string(i),
-                            windowName,
-                            windowNames
-                        );
-                    }
-                }
-            }
+            //    for (std::size_t i = 0; i < knobConfig->states.size(); ++i) {
+            //        if (knobConfig->states[i].action.has_value()) {
+            //            validateAction(
+            //                *knobConfig->states[i].action,
+            //                context + ", state " + std::to_string(i),
+            //                windowName,
+            //                windowNames
+            //            );
+            //        }
+            //    }
+            //}
         }
     }
 }
