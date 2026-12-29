@@ -104,6 +104,17 @@ void UIComponent::setSize(sf::Vector2f newSize)
   }
 }
 
+void UIComponent::setState(const std::string& state)
+{
+  applyStateTextures(state);
+  m_activeState = state;
+}
+
+const std::string& UIComponent::getState() const
+{
+  return m_activeState;
+}
+
 UIWindow& UIComponent::getWindow()
 {
     return m_window;

@@ -74,7 +74,15 @@ public:
      *  @brief Return component global bounds
      */
     virtual sf::FloatRect getBounds() const = 0;
+    /*!
+     *  @brief Set active component state
+     */
+    void setState(const std::string& state);
 
+    /*!
+     *  @brief Get active component state
+     */
+    const std::string& getState() const;
     /*!
      *  @brief Draws component
      */
@@ -130,4 +138,5 @@ private:
     sf::Vector2f m_size;                        ///< @brief Component's width and height
     Callback m_callback;                        ///< @brief Component's callback function
     UIWindow& m_window;
+    std::string m_activeState;
 };
