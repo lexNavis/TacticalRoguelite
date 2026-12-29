@@ -1,14 +1,11 @@
-#pragma once
 
+#pragma once
+#include <vector>
 #include "UIComponent.hpp"
 #include "ui/UIEvent.hpp"
 
-#include <functional>
-
 class RotaryKnob : public UIComponent {
 public:
-  using StateChangedCallback = std::function<void(int)>;
-
   RotaryKnob(
     UIWindow& window,
     std::string newName,
@@ -28,12 +25,23 @@ public:
    */
   void render(sf::RenderTarget& target) const override;
 
-  int getState() const;
-  void setState(int state);
+  /*!
+   *  @brief Return current state identifier
+   */
+  const std::string& getState() const;
 
-  void setStateChangedCallback(StateChangedCallback callback);
+  /*!
+   *  @brief Set current state by its identifier
+   */
+  void setState(const std::string& state);
 
-  void addState(int state, ComponentTextures textures);
+  /*!
+   *  @brief Add a state with its textures
+   */
+  void addState(
+    const std::string& state,
+    ComponentTextures textures
+  );
 
   void setSpriteOrigins();
 
@@ -42,18 +50,24 @@ protected:
 
 private:
   /*!
+   *  @brief Set state by its internal numeric index
+   */
+  void setState(int state);
+
+  /*!
    *  @brief Switch knob state to next, if it is possible
    */
   void switchToNextState();
+
   /*!
    *  @brief Switch knob state to previous, if it is possible
    */
   void switchToPreviousState();
 
 private:
-  int m_currentState = 0;             /*!< @brief Current knob state */
-  int m_maxStates = 0;                /*!< @brief Max knob states possible. Used for appropriate rendering */
-  int m_statesCount = 0;              /*!< @brief Real knob states count */
-  sf::Angle m_radiansPerState;        /*!< @brief How many radians should we rotate knob to switch state */
-  StateChangedCallback m_stateChangedCallback;
+  int m_currentState = 0;
+  int m_maxStates = 0;
+  int m_statesCount = 0;
+  sf::Angle m_radiansPerState;
+  std::vector<std::string> m_stateNames;
 };

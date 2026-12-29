@@ -1,4 +1,6 @@
+
 #include "RotaryKnob.hpp"
+#include <algorithm>
 #include <numbers>
 #include <stdexcept>
 #include <string>
@@ -23,16 +25,27 @@ RotaryKnob::RotaryKnob(
   m_statesCount(statesCount)
 {
   if (statesCount <= 0) {
-    throw std::invalid_argument("RotaryKnob: Invalid state count, should be more than 0\n");
-  }
-  if (maxStates <= 0) {
-    throw std::invalid_argument("RotaryKnob: Invalid maxStates, should be more than 0\n");
-  }
-  if (statesCount > maxStates) {
-    throw std::invalid_argument("RotaryKnob: Invalid state count, should be less than maxStates\n");
+    throw std::invalid_argument(
+      "RotaryKnob: Invalid state count, should be more than 0"
+    );
   }
 
-  m_radiansPerState = sf::radians(2.f * std::numbers::pi_v<float> / m_maxStates);
+  if (maxStates <= 0) {
+    throw std::invalid_argument(
+      "RotaryKnob: Invalid maxStates, should be more than 0"
+    );
+  }
+
+  if (statesCount > maxStates) {
+    throw std::invalid_argument(
+      "RotaryKnob: Invalid state count, should be less than maxStates"
+    );
+  }
+
+  m_radiansPerState = sf::radians(
+    2.f * std::numbers::pi_v<float> /
+    static_cast<float>(m_maxStates)
+  );
 }
 
 sf::FloatRect RotaryKnob::getBounds() const
@@ -76,24 +89,48 @@ void RotaryKnob::onPointerClick(const UIEvent& event)
   }
 }
 
-int RotaryKnob::getState() const
+const std::string& RotaryKnob::getState() const
 {
-  return m_currentState;
+  return UIComponent::getState();
+}
+
+void RotaryKnob::setState(const std::string& state)
+{
+  const auto it = std::find(
+    m_stateNames.begin(),
+    m_stateNames.end(),
+    state
+  );
+
+  if (it == m_stateNames.end()) {
+    throw std::invalid_argument(
+      "RotaryKnob '" + getName() +
+      "': unknown state: " + state
+    );
+  }
+
+  const int index = static_cast<int>(
+    std::distance(m_stateNames.begin(), it)
+    );
+
+  setState(index);
 }
 
 void RotaryKnob::setState(int state)
 {
-  if (state < 0 || state >= m_statesCount) {
+  if (state < 0 || state >= static_cast<int>(m_stateNames.size())) {
     throw std::out_of_range(
-      "RotaryKnob '" + getName() + "': state out of range: " +
-      std::to_string(state)
+      "RotaryKnob '" + getName() +
+      "': state index out of range: " + std::to_string(state)
     );
   }
 
   const bool changed = (state != m_currentState);
+
+  UIComponent::setState(m_stateNames[state]);
+
   m_currentState = state;
 
-  applyStateTextures(std::to_string(m_currentState));
   setSpriteOrigins();
 
   const sf::Angle rotation =
@@ -103,19 +140,24 @@ void RotaryKnob::setState(int state)
     m_templateSprite->setRotation(rotation);
   }
 
-  if (changed && m_stateChangedCallback) {
-    m_stateChangedCallback(m_currentState);
+  if (changed) {
+    notify();
   }
 }
 
-void RotaryKnob::setStateChangedCallback(StateChangedCallback callback)
+void RotaryKnob::addState(
+  const std::string& state,
+  ComponentTextures textures
+)
 {
-  m_stateChangedCallback = std::move(callback);
-}
+  if (m_stateNames.size() >= static_cast<std::size_t>(m_statesCount)) {
+    throw std::runtime_error(
+      "RotaryKnob '" + getName() + "': too many states registered"
+    );
+  }
 
-void RotaryKnob::addState(int state, ComponentTextures textures)
-{
-  UIComponent::addState(std::to_string(state), std::move(textures));
+  UIComponent::addState(state, std::move(textures));
+  m_stateNames.push_back(state);
 }
 
 void RotaryKnob::setSpriteOrigins()
