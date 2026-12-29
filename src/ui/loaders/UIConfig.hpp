@@ -28,7 +28,20 @@ struct DefaultAppearanceConfig {
   sf::Color borderColor;                              /*!< @brief Border color. */
   float borderThickness = 0.f;                        /*!< @brief Border thickness. */
 };
-
+/*!
+ * @brief Contains configuration specific to a widget state.
+ */
+struct WidgetStateConfig {
+  std::string name;
+  std::string texture;
+};
+/*!
+ * @brief Contains configuration specific to a widget component.
+ */
+struct WidgetConfig {
+  std::string initialState;                                /*!< @brief First state by default */
+  std::vector<WidgetStateConfig> states; /*!< @brief Pairs: state name + texture, which should be shown */
+};
 /*!
  * @brief Contains configuration specific to a button component.
  */
@@ -41,8 +54,7 @@ struct ButtonConfig {
  * @brief Describes a single rotary knob state.
  */
 struct RotaryKnobStateConfig {
-  std::optional<std::filesystem::path> preview;       /*!< @brief Optional preview image path. */
-  std::optional<ActionConfig> action;                 /*!< @brief Action associated with this state. */
+  std::optional<std::string> name;       /*!< @brief Optional preview image path. */
 };
 
 /*!
@@ -52,11 +64,13 @@ struct RotaryKnobConfig {
   unsigned int maxStates = 0;                         /*!< @brief Maximum number of visual positions per full rotation. */
   unsigned int statesCount = 0;                       /*!< @brief Number of available states. */
   std::vector<RotaryKnobStateConfig> states;          /*!< @brief Available rotary knob states. */
+  std::optional<ActionConfig> action;                 /*!< @brief Action associated with this knob. */
 };
 
 using ComponentSpecificConfig = std::variant<
   ButtonConfig,
-  RotaryKnobConfig
+  RotaryKnobConfig,
+  WidgetConfig
 >;
 
 /*!
