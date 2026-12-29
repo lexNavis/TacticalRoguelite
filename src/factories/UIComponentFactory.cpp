@@ -229,16 +229,10 @@ std::unique_ptr<UIComponent> UIComponentFactory::createRotaryKnob(
   bool isFirstState = true;
 
   for (const RotaryKnobStateConfig& state : cfg->states) {
-    if (!state.name) {
-      throw std::runtime_error(
-        "RotaryKnob '" + config.name + "': state name is missing"
-      );
-    }
-
-    knob->addState(*state.name, textures);
+    knob->addState(state.name, textures);
 
     if (isFirstState) {
-      knob->setState(*state.name);
+      knob->setState(state.name);
       isFirstState = false;
     }
   }
