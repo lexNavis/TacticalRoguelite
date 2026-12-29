@@ -54,7 +54,7 @@ struct ButtonConfig {
  * @brief Describes a single rotary knob state.
  */
 struct RotaryKnobStateConfig {
-  std::optional<std::string> name;       /*!< @brief Optional preview image path. */
+  std::string name;       /*!< @brief Optional preview image path. */
 };
 
 /*!

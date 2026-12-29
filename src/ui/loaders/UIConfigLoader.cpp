@@ -115,6 +115,17 @@ void requireField(
   }
 }
 
+void requireObject(
+  const json& data,
+  const std::string& context
+)
+{
+  if (!data.is_object()) {
+    throwContextError(context, "must be a JSON object");
+  }
+}
+
+
 // Throws if the data field is not a JSON object.
 void requireObject(
   const json& data,
@@ -124,16 +135,6 @@ void requireObject(
 {
   requireField(data, field, context);
   requireObject(data.at(field), context + "." + field);
-}
-
-void requireObject(
-    const json& data,
-    const std::string& context
-)
-{
-    if (!data.is_object()) {
-        throwContextError(context, "must be a JSON object");
-    }
 }
 
 // Throws if the value is missing or empty; otherwise returns the string.
@@ -460,88 +461,70 @@ ScreenConfig parseScreenConfig(
 
 // Validates states_count <= max_states and states.size() == states_count.
 RotaryKnobConfig parseRotaryKnobConfig(
-    const json& data,
-    const std::filesystem::path& windowRoot,
-    const std::string& context
+  const json& data,
+  const std::string& context
 )
 {
-    requireObject(data, context);
+  requireObject(data, context);
 
-    RotaryKnobConfig config;
+  RotaryKnobConfig config;
 
-    config.maxStates = readUnsigned(
-        data, "max_states", context
+  config.maxStates = readUnsigned(data, "max_states", context);
+  config.statesCount = readUnsigned(data, "states_count", context);
+
+  if (config.statesCount > config.maxStates) {
+    throwContextError(
+      context + ".states_count",
+      "cannot exceed max_states"
     );
+  }
 
-    config.statesCount = readUnsigned(
-        data, "states_count", context
+  if (data.contains("action")) {
+    config.action = parseAction(
+      data.at("action"),
+      context + ".action"
     );
+  }
 
-    if (config.statesCount > config.maxStates) {
-        throwContextError(
-            context + ".states_count",
-            "cannot exceed max_states"
-        );
-    }
+  requireField(data, "states", context);
 
-    /* Parse knob action */
-    requireObject(data, "action", context);
-    config.action = parseAction(data["action"], context + ".action");
- 
-    if (!data["states"].is_array()) {
-        throwContextError(
-            context + ".states", "must be an array"
-        );
-    }
+  const json& states = data.at("states");
 
-    if (data["states"].size() != config.statesCount) {
-        throwContextError(
-            context + ".states",
-            "size must match states_count"
-        );
-    }
+  if (!states.is_array()) {
+    throwContextError(
+      context + ".states",
+      "must be an array"
+    );
+  }
 
-    for (std::size_t i = 0; i < data["states"].size(); ++i) {
-        const json& stateData = data["states"][i];
+  if (states.size() != config.statesCount) {
+    throwContextError(
+      context + ".states",
+      "size must match states_count"
+    );
+  }
 
-        const std::string stateContext =
-            context + ".states[" + std::to_string(i) + "]";
+  std::unordered_set<std::string> stateNames;
 
-        requireObject(stateData, stateContext);
+  for (std::size_t i = 0; i < states.size(); ++i) {
+    const std::string stateContext =
+      context + ".states[" + std::to_string(i) + "]";
 
-        RotaryKnobStateConfig state;
+    const json& stateData = states[i];
 
-        if (stateData.contains("name") &&
-            !stateData["name"].is_null()) {
+    requireObject(stateData, stateContext);
 
-            if (!stateData["name"].is_string()) {
-                throwContextError(
-                    stateContext + ".name",
-                    "must be a string or null"
-                );
-            }
+    RotaryKnobStateConfig state;
+    state.name = readString(stateData, "name", stateContext);
 
-            const std::string name =
-                stateData["name"].get<std::string>();
+    config.states.push_back(std::move(state));
+  }
 
-            if (name.empty()) {
-                throwInvalidValue(
-                    stateContext, "name", "cannot be empty"
-                );
-            }
-
-            state.name = name;
-        }
-
-        config.states.push_back(std::move(state));
-    }
-
-    return config;
+  return config;
 }
 
 WidgetConfig parseWidgetConfig(
   const json& data,
-  const std::filesystem::path& windowRoot,
   const std::string& context
 )
 {
@@ -549,33 +532,51 @@ WidgetConfig parseWidgetConfig(
 
   WidgetConfig config;
 
-  requireField(data, "initial_state", context);
-
   config.initialState = readString(
     data, "initial_state", context
   );
 
   requireField(data, "states", context);
 
-  if (!data["states"].is_array()) {
+  const json& states = data.at("states");
+
+  if (!states.is_array()) {
     throwContextError(
-      context + ".states", "must be an array"
+      context + ".states",
+      "must be an array"
     );
   }
 
-  for (std::size_t i = 0; i < data["states"].size(); ++i) {
-    const json& stateData = data["states"][i];
+  std::unordered_set<std::string> stateNames;
 
+  for (std::size_t i = 0; i < states.size(); ++i) {
     const std::string stateContext =
       context + ".states[" + std::to_string(i) + "]";
 
+    const json& stateData = states[i];
+
     requireObject(stateData, stateContext);
+
     WidgetStateConfig state;
-    requireField(stateData, "name", stateContext);
+
     state.name = readString(stateData, "name", stateContext);
-    requireField(stateData, "texture", stateContext);
     state.texture = readString(stateData, "texture", stateContext);
-    config.states.push_back(state);
+
+    if (!stateNames.insert(state.name).second) {
+      throwContextError(
+        stateContext + ".name",
+        "must be unique"
+      );
+    }
+
+    config.states.push_back(std::move(state));
+  }
+
+  if (!stateNames.contains(config.initialState)) {
+    throwContextError(
+      context + ".initial_state",
+      "does not reference any registered state"
+    );
   }
 
   return config;
@@ -680,18 +681,14 @@ WindowConfig parseWindowConfig(
             component.specific = std::move(buttonConfig);
         }
         else if (component.type == "rotary_knob") {
-
-            component.specific = parseRotaryKnobConfig(
-                componentData,
-                config.windowRoot,
-                componentContext
-            );
+          component.specific = parseRotaryKnobConfig(
+            componentData,
+            componentContext
+          );
         }
         else if (component.type == "widget") {
-
           component.specific = parseWidgetConfig(
             componentData,
-            config.windowRoot,
             componentContext
           );
         }
