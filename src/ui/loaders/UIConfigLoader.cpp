@@ -121,11 +121,9 @@ void requireObject(
   const std::string& field,
   const std::string& context
 )
-{ 
-  requireField(data, field, context + "." + field);
-  if (!data.is_object()) {
-    throwContextError(context, "must be a JSON object");
-  }
+{
+  requireField(data, field, context);
+  requireObject(data.at(field), context + "." + field);
 }
 
 void requireObject(
