@@ -4,6 +4,7 @@
 #include "ui/components/UIComponent.hpp"
 #include "ui/components/Button.hpp"
 #include "ui/components/RotaryKnob.hpp"
+#include "ui/components/Widget.hpp"
 #include "ui/windows/UIWindow.hpp"
 #include "ui/UIScreen.hpp"
 
@@ -30,6 +31,10 @@ std::unique_ptr<UIComponent> UIComponentFactory::create(
   
   else if (config.type == "rotary_knob") {
     return createRotaryKnob(window, config, windowRoot);
+  }
+
+  else if (config.type == "widget") {
+    return createWidget(window, config, windowRoot);
   }
   throw std::invalid_argument(
     "UIComponentFactory: unknown component type: " + config.type
@@ -127,6 +132,50 @@ std::unique_ptr<UIComponent> UIComponentFactory::createButton(
   return button;
 }
 
+std::unique_ptr<UIComponent> UIComponentFactory::createWidget(
+  UIWindow& window,
+  const ComponentConfig& config,
+  const std::filesystem::path& windowRoot
+)
+{
+  auto widget = std::make_unique<Widget>(
+    window,
+    config.name,
+    config.position,
+    config.size
+  );
+
+  /*
+  * Load the widget's textures.
+  */
+  const auto statesRoot =
+    windowRoot / "widgets" / config.name / "export";
+
+  /* Load states and textures */
+  const WidgetConfig *cfg = std::get_if<WidgetConfig>(&config.specific);
+  if (!cfg) {
+    throw std::runtime_error(
+      "Component type and specific config do not match"
+    );
+  }
+  /* Go through pairs : state name - filename */
+  for (const WidgetStateConfig& state : cfg->states) {
+    UIComponent::ComponentTextures textures;
+    std::filesystem::path texturePath = statesRoot / state.texture;
+    if (!textures.templateTexture.loadFromFile(texturePath)) {
+      throw std::runtime_error(
+        "UIComponentFactory: failed to load texture: " +
+        texturePath.string()
+      );
+    }
+    widget->addState(state.name, textures);
+  }
+  /* Set default state */
+  widget->applyStateTextures(cfg->initialState);
+
+  return widget;
+}
+
 std::unique_ptr<UIComponent> UIComponentFactory::createRotaryKnob(
   UIWindow& window,
   const ComponentConfig& config,
@@ -165,15 +214,35 @@ std::unique_ptr<UIComponent> UIComponentFactory::createRotaryKnob(
       templatePath.string()
     );
   }
-
+  /*!
+   *  Register callback
+   */
+  if (cfg->action) {
+    const auto& action = *cfg->action;
+    /* Get parent window to retrieve pointer to main screen */
+    /* Set callback based on action type */
+    configureComponentCallback(knob.get(), window, action);
+  }
   /*
    * Register identical textures for all rotary knob states.
    */
-  for (unsigned int i = 0; i < cfg->statesCount; ++i) {
-    knob->addState(static_cast<int>(i), textures);
+  bool isFirstState = true;
+
+  for (const RotaryKnobStateConfig& state : cfg->states) {
+    if (!state.name) {
+      throw std::runtime_error(
+        "RotaryKnob '" + config.name + "': state name is missing"
+      );
+    }
+
+    knob->addState(*state.name, textures);
+
+    if (isFirstState) {
+      knob->setState(*state.name);
+      isFirstState = false;
+    }
   }
 
-  knob->setState(0);
   knob->setPosition({
     config.position.x + config.size.x / 2.f,
     config.position.y + config.size.y / 2.f
@@ -209,6 +278,28 @@ void UIComponentFactory::configureComponentCallback(
     ]() {
         windowPtr->getScreen().requestExit();
       });
+  }
+  else if (action.type == "switch_state") {
+    /* Try to find target component in same window */
+    const std::vector<std::unique_ptr<UIComponent>>& components = window.getComponents();
+    UIComponent *target = nullptr;
+    for (const std::unique_ptr<UIComponent>& component : window.getComponents()) {
+      if (component->getName() == action.target) {
+        target = component.get();
+        break;
+      }
+    }
+    /* Throw error, if target is not found */
+    if (!target) {
+      throw std::invalid_argument(
+        "UIComponentFactory: Unknown target: " + action.target
+      );
+    }
+    component->setCallback(
+      [target, component]() {
+        target->setState(component->getState());
+      }
+    );
   }
   else {
     throw std::invalid_argument(

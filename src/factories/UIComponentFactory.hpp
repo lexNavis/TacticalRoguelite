@@ -34,6 +34,18 @@ private:
     const std::filesystem::path& windowRoot
    );
   /*!
+   *  @brief Create Widget object
+   *  @param window Parent window
+   *  @param config Config for rotary knob
+   *  @param windowRoot Absolute path to window contents
+   *  @returns Widget object
+   */
+  static std::unique_ptr<UIComponent> createWidget(
+    UIWindow& window,
+    const ComponentConfig& config,
+    const std::filesystem::path& windowRoot
+   );
+  /*!
    *  @brief Create RotaryKnob object
    *  @param window Parent window
    *  @param config Config for rotary knob
@@ -44,7 +56,7 @@ private:
     UIWindow& window,
     const ComponentConfig& config,
     const std::filesystem::path& windowRoot
-   );
+  );
   /*!
    *  
    */
